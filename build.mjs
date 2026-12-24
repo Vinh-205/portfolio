@@ -1,6 +1,7 @@
 // Dựng index.html (tiếng Việt) và en/index.html (tiếng Anh) từ một khuôn.
 // Sửa nội dung ngay trong tệp này rồi chạy: node build.mjs
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +12,11 @@ const GH = "https://github.com/Vinh-205";
 // Dấu V kiêm dấu tích, dùng cho favicon và thẻ
 const MARK = `<svg class="mark" viewBox="4 10 57 50"><path d="M7 24H21L31 47L27.500 57H21Z" fill="#72a5c2"/><path d="M21 57H34L58 13H44.500Z" fill="#fff"/></svg>`;
 const QR = `<svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM24 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z"/></svg>`;
+// Mã phiên bản theo nội dung, để trình duyệt không giữ bản cũ
+const ver = (f) => createHash("sha1").update(readFileSync(new URL(f, import.meta.url))).digest("hex").slice(0, 8);
+// Chỉ ghi ngôn ngữ và công nghệ có trong repo của Vĩnh hoặc do Vĩnh xác nhận
+const LANGS = "C#, Java, JavaScript, TypeScript, Python, Dart, Go, Kotlin, SQL, HTML, CSS";
+const TOOLS = "ASP.NET Core, Flutter, React, Node.js, Three.js, SQL Server, PostgreSQL";
 const SITE = "https://vihx.online/";
 const GPA = "3.0/4.0";
 const ROLE = "System Analyst / Business Analyst";
@@ -114,18 +120,35 @@ function page(lang) {
 <link rel="apple-touch-icon" href="${base}assets/bieu-tuong-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+(function (r, n) {
+  r.classList.add("js");
+  // Màn hình tải: bỏ qua khi máy yêu cầu giảm chuyển động hoặc khi đổi ngôn ngữ trong trang
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (n && n.type !== "reload" && document.referrer.indexOf(location.origin + "/") === 0) return;
+  r.classList.add("loading");
+  setTimeout(function () { r.classList.remove("loading"); }, 7000);
+})(document.documentElement, performance.getEntriesByType("navigation")[0]);
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="${base}style.css">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="${base}style.css?v=${ver("style.css")}">
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <div class="ld-bg"></div>
+  <svg class="ld-v" viewBox="0 0 64 64"><path class="ld-line" pathLength="1" d="M21 57L7 24H21L28.910 42.190L44.500 13H58L34 57Z"/><path class="ld-a" d="M7 24H21L31 47L27.500 57H21Z"/><path class="ld-b" d="M21 57H34L58 13H44.500Z"/></svg>
+  <div class="ld-text">
+    <p class="ld-name">${t("Trương Tuấn Vĩnh", "Truong Tuan Vinh").split(" ").map((w, k, a) => `<span class="w">${[...w].map((c, m) => `<i style="--n:${a.slice(0, k).join("").length + m}">${c}</i>`).join("")}</span>`).join(" ")}</p>
+    <p class="ld-steps"><span>${t("Phân tích", "Analyse")}</span><span>${t("Thiết kế", "Design")}</span><span>${t("Kiểm thử", "Test")}</span></p>
+  </div>
+</div>
 <a class="skip" href="#main">${t("Đến nội dung chính", "Skip to content")}</a>
 
 <header class="hero" id="top">
   <div class="light" aria-hidden="true"></div>
   <div class="shot">
     ${img("vinh-nguoc-sang", 1290, 2229, t("Trương Tuấn Vĩnh mặc vest, chụp ngược sáng", "Truong Tuan Vinh in a suit, backlit portrait"), 'fetchpriority="high"')}
-    <h1><span>${t("Trương Tuấn Vĩnh", "Truong Tuan Vinh")}</span></h1>
+    <h1><span>${t("Trương <br>Tuấn Vĩnh", "Truong <br>Tuan Vinh")}</span></h1>
   </div>
   <nav class="nav" aria-label="${t("Điều hướng chính", "Main")}">
     <ul>
@@ -142,7 +165,7 @@ function page(lang) {
     <p class="who">${t("Sinh viên năm 4 HUTECH, đang tìm thực tập hoặc việc làm.", "Final-year student at HUTECH, open to internships and junior roles.")}</p>
     <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a><a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
     <dl class="proof">
-      <div><dt>${t("Full stack", "Full stack")}</dt><dd><a href="#do-an">ASP.NET Core</a>, <a href="#du-an-khac">Flutter, Go</a></dd></div>
+      <div class="stack"><dt>Full stack</dt><dd>${LANGS}</dd><dd>${TOOLS}</dd></div>
       <div><dt>${t("Thiết kế giao diện", "Interface design")}</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a></dd></div>
       <div><dt>${t("Kiểm thử", "Testing")}</dt><dd><a href="#kiem-thu">${t("454 ca, đạt 453", "454 cases, 453 pass")}</a></dd></div>
     </dl>
@@ -154,8 +177,8 @@ function page(lang) {
       <span class="spin" aria-hidden="true">
         <span class="face front">
           <span class="slot"></span>
-          <span class="tag-top">${MARK}<span>vihx.online</span></span>
-          <img src="${base}assets/anh-the.webp" width="500" height="601" alt="" draggable="false">
+          <span class="tag-top">${MARK}</span>
+          <img src="${base}assets/anh-the.webp" width="620" height="573" alt="" draggable="false">
           <span class="tag-name">${t("Trương<br>Tuấn Vĩnh", "Truong<br>Tuan Vinh")}</span>
           <span class="tag-role">System Analyst<br>Business Analyst</span>
         </span>
@@ -319,7 +342,7 @@ function page(lang) {
   <dl>
     <div><dt>${t("Học vấn", "Education")}</dt><dd>${t(`Đại học Công nghệ TP.HCM (HUTECH), 2023 đến 2027 (dự kiến). Công nghệ thông tin, chuyên ngành Hệ thống thông tin. GPA ${GPA}.`, `HUTECH University, 2023 to 2027 (expected). Information Technology, majoring in Information Systems. GPA ${GPA}.`)}</dd></div>
     <div><dt>${t("Phân tích, thiết kế", "Analysis and design")}</dt><dd>${t("Use case, sơ đồ hoạt động và tuần tự, ERD, ràng buộc nghiệp vụ. StarUML, PowerDesigner.", "Use cases, activity and sequence diagrams, ERD, business rules. StarUML, PowerDesigner.")}</dd></div>
-    <div><dt>${t("Kỹ thuật", "Technical")}</dt><dd>${t("C# và ASP.NET Core, SQL, Java, Flutter, Go, TypeScript, HTML, Three.js. Đọc và review mã để hiểu logic xử lý.", "C# and ASP.NET Core, SQL, Java, Flutter, Go, TypeScript, HTML, Three.js. Reading and reviewing code to understand its logic.")}</dd></div>
+    <div><dt>${t("Kỹ thuật", "Technical")}</dt><dd>${t(LANGS + ", " + TOOLS + ". Đọc và review mã để hiểu logic xử lý.", LANGS + ", " + TOOLS + ". Reading and reviewing code to understand its logic.")}</dd></div>
     <div><dt>${t("Làm việc cùng AI", "Working with AI")}</dt><dd>${t("Dùng trợ lý AI trong mọi phần việc, từ phân tích, viết mã đến kiểm thử, và tự quyết định kết quả nào được đưa vào sản phẩm.", "I use AI assistants in every part of the work, from analysis to code to testing, and decide myself what goes into the product.")}</dd></div>
     <div><dt>${t("Tiếng Anh", "English")}</dt><dd>B1</dd></div>
   </dl>
@@ -335,7 +358,7 @@ function page(lang) {
 </footer>
 
 <dialog class="view" aria-label="${t("Xem ảnh lớn", "Full image")}"><button type="button" data-close>${t("Đóng", "Close")}</button><div><img alt=""></div></dialog>
-<script src="${base}main.js"></script>
+<script src="${base}main.js?v=${ver("main.js")}"></script>
 </body>
 </html>
 `;

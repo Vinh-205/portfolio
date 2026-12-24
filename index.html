@@ -22,18 +22,35 @@
 <link rel="apple-touch-icon" href="assets/bieu-tuong-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+(function (r, n) {
+  r.classList.add("js");
+  // Màn hình tải: bỏ qua khi máy yêu cầu giảm chuyển động hoặc khi đổi ngôn ngữ trong trang
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (n && n.type !== "reload" && document.referrer.indexOf(location.origin + "/") === 0) return;
+  r.classList.add("loading");
+  setTimeout(function () { r.classList.remove("loading"); }, 7000);
+})(document.documentElement, performance.getEntriesByType("navigation")[0]);
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="style.css?v=a020103b">
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <div class="ld-bg"></div>
+  <svg class="ld-v" viewBox="0 0 64 64"><path class="ld-line" pathLength="1" d="M21 57L7 24H21L28.910 42.190L44.500 13H58L34 57Z"/><path class="ld-a" d="M7 24H21L31 47L27.500 57H21Z"/><path class="ld-b" d="M21 57H34L58 13H44.500Z"/></svg>
+  <div class="ld-text">
+    <p class="ld-name"><span class="w"><i style="--n:0">T</i><i style="--n:1">r</i><i style="--n:2">ư</i><i style="--n:3">ơ</i><i style="--n:4">n</i><i style="--n:5">g</i></span> <span class="w"><i style="--n:6">T</i><i style="--n:7">u</i><i style="--n:8">ấ</i><i style="--n:9">n</i></span> <span class="w"><i style="--n:10">V</i><i style="--n:11">ĩ</i><i style="--n:12">n</i><i style="--n:13">h</i></span></p>
+    <p class="ld-steps"><span>Phân tích</span><span>Thiết kế</span><span>Kiểm thử</span></p>
+  </div>
+</div>
 <a class="skip" href="#main">Đến nội dung chính</a>
 
 <header class="hero" id="top">
   <div class="light" aria-hidden="true"></div>
   <div class="shot">
     <img src="assets/vinh-nguoc-sang.webp" width="1290" height="2229" alt="Trương Tuấn Vĩnh mặc vest, chụp ngược sáng" fetchpriority="high">
-    <h1><span>Trương Tuấn Vĩnh</span></h1>
+    <h1><span>Trương <br>Tuấn Vĩnh</span></h1>
   </div>
   <nav class="nav" aria-label="Điều hướng chính">
     <ul>
@@ -50,7 +67,7 @@
     <p class="who">Sinh viên năm 4 HUTECH, đang tìm thực tập hoặc việc làm.</p>
     <p class="acts"><a class="btn" href="mailto:tuanvinh05062005@gmail.com">Gửi email cho Vĩnh</a><a class="btn ghost" href="https://github.com/Vinh-205">Xem GitHub</a></p>
     <dl class="proof">
-      <div><dt>Full stack</dt><dd><a href="#do-an">ASP.NET Core</a>, <a href="#du-an-khac">Flutter, Go</a></dd></div>
+      <div class="stack"><dt>Full stack</dt><dd>C#, Java, JavaScript, TypeScript, Python, Dart, Go, Kotlin, SQL, HTML, CSS</dd><dd>ASP.NET Core, Flutter, React, Node.js, Three.js, SQL Server, PostgreSQL</dd></div>
       <div><dt>Thiết kế giao diện</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a></dd></div>
       <div><dt>Kiểm thử</dt><dd><a href="#kiem-thu">454 ca, đạt 453</a></dd></div>
     </dl>
@@ -62,8 +79,8 @@
       <span class="spin" aria-hidden="true">
         <span class="face front">
           <span class="slot"></span>
-          <span class="tag-top"><svg class="mark" viewBox="4 10 57 50"><path d="M7 24H21L31 47L27.500 57H21Z" fill="#72a5c2"/><path d="M21 57H34L58 13H44.500Z" fill="#fff"/></svg><span>vihx.online</span></span>
-          <img src="assets/anh-the.webp" width="500" height="601" alt="" draggable="false">
+          <span class="tag-top"><svg class="mark" viewBox="4 10 57 50"><path d="M7 24H21L31 47L27.500 57H21Z" fill="#72a5c2"/><path d="M21 57H34L58 13H44.500Z" fill="#fff"/></svg></span>
+          <img src="assets/anh-the.webp" width="620" height="573" alt="" draggable="false">
           <span class="tag-name">Trương<br>Tuấn Vĩnh</span>
           <span class="tag-role">System Analyst<br>Business Analyst</span>
         </span>
@@ -238,7 +255,7 @@
   <dl>
     <div><dt>Học vấn</dt><dd>Đại học Công nghệ TP.HCM (HUTECH), 2023 đến 2027 (dự kiến). Công nghệ thông tin, chuyên ngành Hệ thống thông tin. GPA 3.0/4.0.</dd></div>
     <div><dt>Phân tích, thiết kế</dt><dd>Use case, sơ đồ hoạt động và tuần tự, ERD, ràng buộc nghiệp vụ. StarUML, PowerDesigner.</dd></div>
-    <div><dt>Kỹ thuật</dt><dd>C# và ASP.NET Core, SQL, Java, Flutter, Go, TypeScript, HTML, Three.js. Đọc và review mã để hiểu logic xử lý.</dd></div>
+    <div><dt>Kỹ thuật</dt><dd>C#, Java, JavaScript, TypeScript, Python, Dart, Go, Kotlin, SQL, HTML, CSS, ASP.NET Core, Flutter, React, Node.js, Three.js, SQL Server, PostgreSQL. Đọc và review mã để hiểu logic xử lý.</dd></div>
     <div><dt>Làm việc cùng AI</dt><dd>Dùng trợ lý AI trong mọi phần việc, từ phân tích, viết mã đến kiểm thử, và tự quyết định kết quả nào được đưa vào sản phẩm.</dd></div>
     <div><dt>Tiếng Anh</dt><dd>B1</dd></div>
   </dl>
@@ -254,6 +271,6 @@
 </footer>
 
 <dialog class="view" aria-label="Xem ảnh lớn"><button type="button" data-close>Đóng</button><div><img alt=""></div></dialog>
-<script src="main.js"></script>
+<script src="main.js?v=8f30ca99"></script>
 </body>
 </html>

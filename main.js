@@ -25,6 +25,21 @@ root.classList.toggle("pinned", pinned());
 wide.addEventListener("change", () => { root.classList.toggle("pinned", pinned()); draw(); });
 if (still) $$("svg").forEach((s) => s.pauseAnimations());
 
+/* Màn hình tải: chờ ảnh và phông chữ, tối thiểu đủ để xem trọn nét vẽ, tối đa khoảng 6 giây */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const opened = !root.classList.contains("loading") ? Promise.resolve() : (async () => {
+  const box = $(".loader");
+  const ready = Promise.race([Promise.allSettled([document.fonts.ready, $(".shot img").decode(), $(".tag img").decode()]), wait(4000)]);
+  await Promise.all([wait(120), Promise.race([document.fonts.load("800 1em Archivo"), wait(800)])]); box.classList.add("l1");
+  await wait(620); box.classList.add("l2");
+  await Promise.all([ready, wait(430)]); box.classList.add("l3");
+  await wait(780);
+  root.classList.add("opening");
+  await wait(520); // cửa sổ chữ V vừa mở rộng thì phần mở đầu mới bắt đầu chuyển động
+  root.classList.remove("loading");
+  setTimeout(() => { root.classList.remove("opening"); box.remove(); }, 780);
+})();
+
 /* Nguồn sáng ở phần mở đầu nhích theo chuột */
 if (!still && matchMedia("(hover: hover)").matches) {
   const stage0 = $(".hero"), at0 = { x: 0, y: 0 }, to = { x: 0, y: 0 };
@@ -160,7 +175,7 @@ if (!still && matchMedia("(hover: hover)").matches) {
     wake();
   };
   tag.style.visibility = still ? "" : "hidden";
-  setTimeout(() => { tag.style.visibility = ""; start(); }, still ? 0 : 900);
+  opened.then(() => wait(still ? 0 : 900)).then(() => { tag.style.visibility = ""; start(); });
   let w0 = innerWidth;
   addEventListener("resize", () => {
     if (!pts || innerWidth === w0 && innerWidth < 821) return;
@@ -311,7 +326,7 @@ const load = () => {
   document.head.append(lib);
 };
 onView(stage, load, "0px 0px 600px 0px");
-addEventListener("load", () => setTimeout(load, 3000));
+addEventListener("load", () => opened.then(() => wait(3000)).then(load));
 
 async function robot() {
   const T = window.THREE;
