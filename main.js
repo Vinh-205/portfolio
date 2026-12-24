@@ -186,6 +186,27 @@ if (!still && matchMedia("(hover: hover)").matches) {
   new IntersectionObserver(([x]) => { seen = x.isIntersecting; if (pts) wake(); }).observe($(".hero"));
 }
 
+/* Phần cuối trang: chữ V vẽ lại khi nhìn thấy, nút sao chép email */
+if (!still) {
+  const box = $(".end");
+  box.classList.add("wait");
+  new IntersectionObserver(([x], io) => {
+    if (x.isIntersecting) { box.classList.remove("wait"); io.disconnect(); }
+  }, { threshold: 0.3 }).observe($(".end-main"));
+}
+const copy = $("[data-copy]");
+if (navigator.clipboard) {
+  const word = $("span", copy), first = word.textContent;
+  let back;
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.copy); } catch { location.href = `mailto:${copy.dataset.copy}`; return; }
+    word.textContent = copy.dataset.done;
+    clearTimeout(back);
+    back = setTimeout(() => { word.textContent = first; }, 2200);
+  });
+}
+
 /* Quy tắc R29 */
 const trace = $(".trace");
 const chart = $(".chart");
@@ -245,7 +266,7 @@ function deck() {
 }
 
 /* Vẽ theo cuộn trang */
-const hero = $(".hero"), sheets = $(".sheets"), end = $(".end"), drifts = $$("[data-drift]");
+const hero = $(".hero"), sheets = $(".sheets"), drifts = $$("[data-drift]");
 let queued;
 function draw() {
   queued = false;
@@ -264,11 +285,10 @@ function draw() {
   // Đọc hết vị trí rồi mới ghi, và bỏ qua cảnh ngoài màn hình, để trình duyệt chỉ dàn trang một lần
   const vh = innerHeight, y = scrollY;
   const seen = (b) => b.top < vh * 1.2 && b.bottom > vh * -0.2;
-  const u = sheets.getBoundingClientRect(), e = end.getBoundingClientRect();
+  const u = sheets.getBoundingClientRect();
   const drift = drifts.map((el) => [el, el.getBoundingClientRect()]);
   if (y < vh * 1.3) hero.style.setProperty("--s", clamp(y / vh));
   if (seen(u)) sheets.style.setProperty("--open", clamp((vh * 0.95 - u.top) / (vh * 0.75)));
-  if (seen(e)) end.style.setProperty("--wd", Math.round(62 + 63 * clamp((vh - e.top) / Math.min(e.height, vh))));
   for (const [el, b] of drift) if (seen(b)) el.style.setProperty("--y", clamp((vh - b.top) / (vh + b.height)));
 }
 addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });

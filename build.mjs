@@ -351,9 +351,30 @@ function page(lang) {
 
 <footer class="end" id="lien-he">
   <div class="wrap">
-    <h2>${t("Bạn có một quy trình cần làm rõ?", "Have a process that needs untangling?")}</h2>
-    <p>${t("Viết cho mình qua", "Write to me at")} <a href="mailto:${EMAIL}">${EMAIL}</a> ${t("hoặc xem thêm tại", "or see more at")} <a href="${GH}">github.com/Vinh-205</a>.</p>
-    <p>${t("Điện thoại", "Phone")} <a href="tel:+84979190927">0979 190 927</a>, <a href="https://zalo.me/0979190927">Zalo</a>, <a href="https://wa.me/84979190927">WhatsApp</a></p>
+    <div class="end-main">
+      <div>
+        <h2>${t("Mình đang tìm vị trí System Analyst hoặc Business Analyst", "I am looking for a System Analyst or Business Analyst role")}</h2>
+        <p class="end-lead">${t("Mình sẵn sàng đi thực tập hoặc làm ở vị trí cho người mới. Nếu thấy phù hợp, hãy gửi mô tả công việc qua email, mình sẽ phản hồi kèm CV.",
+          "Open to internships and junior positions. If this looks like a fit, email me the job description and I will reply with my CV.")}</p>
+        <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a> <button class="btn ghost" type="button" data-copy="${EMAIL}" data-done="${t("Đã sao chép", "Copied")}" hidden><span aria-live="polite">${t("Sao chép email", "Copy email")}</span></button></p>
+      </div>
+      <svg class="end-v" viewBox="4 10 57 50" aria-hidden="true"><path class="ev-a" d="M7 24H21L31 47L27.500 57H21Z"/><path class="ev-b" d="M21 57H34L58 13H44.500Z"/><path class="ev-line" pathLength="1" d="M21 57L7 24H21L28.910 42.190L44.500 13H58L34 57Z"/></svg>
+    </div>
+    <dl class="end-ways">
+      <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
+      <div><dt>${t("Điện thoại", "Phone")}</dt><dd><a href="tel:+84979190927">0979 190 927</a></dd></div>
+      <div><dt>${t("Nhắn tin", "Message")}</dt><dd><a href="https://zalo.me/0979190927">Zalo</a>, <a href="https://wa.me/84979190927">WhatsApp</a></dd></div>
+      <div><dt>${t("Mã nguồn", "Code")}</dt><dd><a href="${GH}">github.com/Vinh-205</a></dd></div>
+    </dl>
+    <div class="end-bar">
+      <p>© 2026 ${t("Trương Tuấn Vĩnh", "Truong Tuan Vinh")}</p>
+      <nav aria-label="${t("Điều hướng cuối trang", "Footer")}"><ul>
+        <li><a href="#do-an">${t("Đồ án", "Project")}</a></li>
+        <li><a href="#du-an-khac">${t("Dự án khác", "Other work")}</a></li>
+        <li><a href="#ve-minh">${t("Về mình", "About")}</a></li>
+        <li><a href="#">${t("Lên đầu trang", "Back to top")}</a></li>
+      </ul></nav>
+    </div>
   </div>
 </footer>
 
