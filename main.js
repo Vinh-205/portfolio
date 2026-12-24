@@ -241,7 +241,7 @@ const trace = $(".trace");
 const chart = $(".chart");
 const total = $("[data-total]");
 const SUM = { empty: 0, before: 5400000, after: 1000000 };
-const money = (n) => `${n.toString().replace(/\B(?=(\d{3})+$)/g, ".")}đ`;
+const money = (n) => root.lang === "vi" ? `${n.toLocaleString("vi-VN")}đ` : `${n.toLocaleString("en-US")}₫`;
 let shown = SUM.before, count;
 
 function setRun(run) {
@@ -289,6 +289,10 @@ function deck() {
     c.style.visibility = d <= -0.9 ? "hidden" : "";
     c.style.zIndex = 10 - i;
     c.inert = Math.abs(d) > 0.5;
+    // Ảnh cuộn dần trong cửa sổ, chi tiết phóng to nổi lên khi màn hình đứng yên
+    const lo = Math.max(0, i - 0.35), hi = Math.min(cards.length - 1, i + 0.35);
+    c.style.setProperty("--pan", clamp((raw - lo) / (hi - lo)).toFixed(3));
+    c.style.setProperty("--q", clamp(1 - Math.abs(d) * 2.6).toFixed(3));
   });
   items.forEach((li, i) => li.classList.toggle("on", i === Math.round(pos)));
   walk.style.setProperty("--p", pos / (cards.length - 1));
@@ -361,134 +365,240 @@ const tunnel = $(".tunnel");
   }).observe(tunnel);
 }
 
-/* Robot DeskAI, nạp lúc trang rảnh hoặc khi sắp nhìn thấy, chia nhỏ để không khựng khi cuộn */
-const stage = $("[data-robot]");
-const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1000 }) : setTimeout(r, 30)));
-let asked = false;
-const load = () => {
-  if (asked) return;
-  asked = true;
-  const lib = document.createElement("script");
-  lib.src = `${stage.dataset.robot}three.min.js`;
-  lib.onload = () => robot().catch(() => stage.parentElement.remove());
-  lib.onerror = () => stage.parentElement.remove();
-  document.head.append(lib);
-};
-onView(stage, load, "0px 0px 600px 0px");
-addEventListener("load", () => opened.then(() => wait(3000)).then(load));
-
-async function robot() {
-  const T = window.THREE;
-  const buf = await (await fetch(`${stage.dataset.robot}robot.glb`)).arrayBuffer();
-  await idle();
-  const size = new DataView(buf).getUint32(12, true);
-  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, size)));
-  const bin = 28 + size;
-  const TYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
-  const attr = (i) => {
-    const a = gltf.accessors[i], v = gltf.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
-    return new T.BufferAttribute(new TYPE[a.componentType](buf, bin + (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n), n, !!a.normalized);
+/* Robot DeskAI vẽ từng điểm ảnh trên lưới 88 x 96, không dùng thư viện */
+const deskAI = (() => {
+  const W = 88, H = 96;
+  const C = (s) => s.split(" ").map((h) => (0xff000000 | parseInt(h.slice(4) + h.slice(2, 4) + h.slice(0, 2), 16)) >>> 0);
+  const VO = C("ffffff e3eef5 b7cfde 86a8be"), XANH = C("a6d4ea 5a9abf 34739a 1f4f6e"), THEP = C("eef4f7 a9bcc8 6f8796");
+  const [MUC, KINH, KINH2, SANG, NHAT] = C("0d2232 10293b 1c4159 9fe3ff 5fb4d6"), [BONG] = C("c2d5e1");
+  const WRENCH = ["..abb..", "..abb..", "..abb..", "..abb..", "..abb..", ".aabbc.", "aaabbbc", "aab.bbc", "aa...bc", "aa...bc", ".a...c."];
+  const BEAT = [0, 0, 0, 0, -1, 0, 0, 1, -1, -3, -1, 1, 3, 1, 0, 0];
+  const buf = new Uint32Array(W * H);
+  let cur = new Map();
+  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) cur.set(y * W + x, c); };
+  // Mỗi bộ phận có viền mực riêng để tách khối
+  const part = (draw) => {
+    cur = new Map();
+    draw();
+    for (const i of cur.keys()) for (const j of [i - 1, i + 1, i - W, i + W]) if (!cur.has(j)) buf[j] = MUC;
+    for (const [i, c] of cur) buf[i] = c;
   };
-  const lin = (hex) => new T.Color(hex).convertSRGBToLinear();
-  const pbr = (hex, o) => new T.MeshPhysicalMaterial({ color: lin(hex), vertexColors: true, clearcoatRoughness: 0.06, ...o });
-  const mats = {
-    vo: pbr(0xf1f6f9, { roughness: 0.32, clearcoat: 0.55 }), xanh: pbr(0x2f6d8f, { roughness: 0.3, clearcoat: 1 }),
-    cao_su: pbr(0x12293a, { roughness: 0.55 }), kinh: pbr(0x0a1a27, { roughness: 0.09, clearcoat: 1 }),
-    thep: pbr(0xc4d3dc, { roughness: 0.22, metalness: 1 }), sang: new T.MeshBasicMaterial({ color: lin(0x9fdcf2), toneMapped: false }),
-    thau_kinh: new T.MeshBasicMaterial({ color: lin(0xbfe3f0), transparent: true, opacity: 0.2, depthWrite: false }),
-  };
-  const N = {};
-  const make = (i) => {
-    const n = gltf.nodes[i], g = new T.Group();
-    N[n.name] = g;
-    if (n.translation) g.position.fromArray(n.translation);
-    if (n.rotation) g.quaternion.fromArray(n.rotation);
-    if (n.scale) g.scale.fromArray(n.scale);
-    if (n.mesh !== undefined) for (const p of gltf.meshes[n.mesh].primitives) {
-      const geo = new T.BufferGeometry();
-      geo.setAttribute("position", attr(p.attributes.POSITION));
-      geo.setAttribute("normal", attr(p.attributes.NORMAL));
-      if (p.attributes.COLOR_0 !== undefined) geo.setAttribute("color", attr(p.attributes.COLOR_0));
-      geo.setIndex(attr(p.indices));
-      g.add(new T.Mesh(geo, mats[gltf.materials[p.material].name]));
+  // Tô theo hướng sáng từ trên bên trái, chia thành các mảng màu phẳng
+  const tone = (nx, ny, ramp, stops) => { const l = -(nx * 0.5 + ny * 0.87), k = stops.findIndex((s) => l > s); return ramp[k < 0 ? ramp.length - 1 : k]; };
+  const S_VO = [-0.16, -0.5, -0.86], S_XANH = [0.55, -0.12, -0.6];
+  const ball = (cx, cy, rx, ry, p, ramp, stops) => {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      const u = (x - cx) / (rx - 0.05), v = (y - cy) / (ry - 0.05);
+      if (Math.abs(u) ** p + Math.abs(v) ** p > 1) continue;
+      put(x, y, Array.isArray(ramp) ? tone(Math.sign(u) * Math.abs(u) ** (p - 1), Math.sign(v) * Math.abs(v) ** (p - 1), ramp, stops) : ramp);
     }
-    for (const c of n.children || []) g.add(make(c));
-    return g;
   };
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 30);
-  cam.position.z = 11;
-  for (const i of gltf.scenes[gltf.scene || 0].nodes) scene.add(make(i));
-  scene.add(new T.HemisphereLight(0xffffff, 0x7fa9c0, 0.35));
-  for (const [c, p, x, y, z] of [[0xfffaf4, 1.15, 4, 7, 6], [0xa9d3e6, 1, -6, 2, -3]]) {
-    const l = new T.DirectionalLight(c, p);
-    l.position.set(x, y, z);
-    scene.add(l);
-  }
-  await idle();
-  const gl = new T.WebGLRenderer({ canvas: stage, antialias: true, alpha: true });
-  gl.outputEncoding = T.sRGBEncoding;
-  gl.toneMapping = T.LinearToneMapping;
-  gl.toneMappingExposure = 0.75;
-  const room = new T.Scene();
-  const lamp = (c, k, w, h, x, y, z) => {
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: lin(c).multiplyScalar(k), side: T.DoubleSide }));
-    m.position.set(x, y, z);
-    m.lookAt(0, 0, 0);
-    room.add(m);
+  const limb = (x0, y0, x1, y1, r, ramp, stops) => {
+    const dx = x1 - x0, dy = y1 - y0, n = dx * dx + dy * dy || 1;
+    for (let y = Math.floor(Math.min(y0, y1) - r); y <= Math.max(y0, y1) + r; y++) for (let x = Math.floor(Math.min(x0, x1) - r); x <= Math.max(x0, x1) + r; x++) {
+      const k = clamp(((x - x0) * dx + (y - y0) * dy) / n), a = (x - x0 - dx * k) / r, b = (y - y0 - dy * k) / r;
+      if (a * a + b * b <= 1) put(x, y, tone(a, b, ramp, stops));
+    }
   };
-  room.add(new T.Mesh(new T.SphereGeometry(20, 24, 16), new T.MeshBasicMaterial({ color: lin(0x72a5c2), side: T.BackSide })));
-  lamp(0xffffff, 3.2, 9, 3.2, 2, 9, 7); lamp(0xd8ecf5, 2.6, 2.4, 9, -11, 1, 4); lamp(0xe9f1f6, 1.1, 14, 14, 0, -12, 0);
-  await idle();
-  const pm = new T.PMREMGenerator(gl);
-  scene.environment = pm.fromScene(room, 0.035).texture;
+  const row = (x, y, w, c) => { for (let i = 0; i < w; i++) put(x + i, y, c); };
 
-  N.vuiT.visible = N.vuiP.visible = N.kinhlup.visible = false;
-  let sized = "";
+  /* t: giây, mx/my: hướng nhìn -1..1, mood: 0 cười, 1 đang chẩn đoán, 2 xong; load: tiến độ 0..1 */
+  const paint = (t, mx, my, mood, load) => {
+    buf.fill(0);
+    const by = Math.round(Math.sin(t * 1.8) * 1.4), hy = Math.round(Math.sin(t * 1.8 - 0.6) * 1.4) + Math.round(my * 1.4), hx = Math.round(mx * 2);
+    const frame = Math.floor(t * 10), wave = t % 7 > 0.6 && t % 7 < 3 ? Math.sin(t * 8) : 0;
+
+    // Bóng dưới đất, mép kẻ ô để giữ chất pixel
+    for (let y = -2; y <= 2; y++) for (let x = -17; x <= 17; x++) {
+      const d = (x / (17 - by)) ** 2 + (y / 2.4) ** 2;
+      if (d <= 0.62 || (d <= 1 && (x + y) & 1)) buf[(92 + y) * W + 43 + x] = BONG;
+    }
+    // Luồng đẩy
+    for (const [x, n] of [[-5, 2], [-4, 3], [-1, 4], [0, 5], [1, 4], [4, 3], [5, 2]]) for (let i = 0; i < n + ((frame + x) & 1); i++) buf[(83 + by + i) * W + 43 + x] = i < 2 ? SANG : NHAT;
+
+    // Đế, cổ
+    part(() => ball(43, 79 + by, 9, 3.4, 3, C2, [0.4, -0.3]));
+    part(() => { ball(43, 50 + by, 6, 4, 4, C2, [0.6, -0.2]); row(38, 49 + by, 11, MUC); row(38, 51 + by, 11, MUC); });
+
+    // Tay trái cầm cờ lê
+    const lx = 14 + (Math.sin(t * 1.8) > 0.5 ? 1 : 0), ly = 76 + by;
+    part(() => WRENCH.forEach((r, j) => [...r].forEach((q, i) => { if (q !== ".") put(lx - 3 + i, ly + 3 + j, THEP["abc".indexOf(q)]); })));
+    part(() => limb(24, 60 + by, 17, 68 + by, 3.2, VO, S_VO));
+    part(() => ball(17, 68 + by, 3.6, 3.6, 2, XANH, S_XANH));
+    part(() => limb(16, 70 + by, lx + 0.5, ly - 1, 3, VO, S_VO));
+    part(() => { ball(lx, ly + 1, 4.2, 3.6, 2.6, VO, S_VO); row(lx - 2, ly + 2, 4, VO[2]); });
+
+    // Thân
+    part(() => {
+      ball(43, 64 + by, 18, 14, 2.7, VO, S_VO);
+      for (let x = 24; x <= 62; x++) for (let y = 71; y <= 74; y++) if (cur.has((y + by) * W + x)) put(x, y + by, y === 71 ? MUC : x < 33 ? XANH[1] : x < 53 ? XANH[2] : XANH[3]);
+    });
+    part(() => ball(24, 58 + by, 4.6, 4.6, 2, XANH, S_XANH));
+    part(() => {
+      ball(43, 62 + by, 9.4, 6.6, 7, XANH, S_XANH);
+      ball(43, 62 + by, 7.4, 4.6, 9, KINH);
+      let last = 0;
+      for (let i = 0; i < 13; i++) {
+        const v = BEAT[(i + Math.floor(frame / 1.5)) % 16];
+        const d = Math.sign(v - last);
+        for (let y = last + d; ; y += d) { put(37 + i, 62 + by + y, i > 10 ? VO[0] : SANG); if (y === v) break; }
+        last = v;
+      }
+    });
+
+    // Đầu
+    const X = 43 + hx, Y = 29 + hy;
+    part(() => {
+      for (let y = -27; y <= 0; y++) for (let x = -31; x <= 31; x++) {
+        const o = (x / 30.5) ** 2 + (y / 26.5) ** 2, n = (x / 26.5) ** 2 + (y / 22.5) ** 2;
+        if (o <= 1 && n > 1) put(X + x, Y + y, o > 0.93 && x < 8 ? XANH[0] : x > 14 || n < 1.1 ? XANH[2] : XANH[1]);
+      }
+    });
+    part(() => ball(X, Y, 25.4, 18.6, 3.6, VO, S_VO));
+    const fx = X + Math.round(mx * 1.6), fy = Y + 1 + Math.round(my);
+    part(() => {
+      ball(fx, fy, 20.4, 13.4, 4.6, MUC);
+      ball(fx, fy, 18.6, 11.6, 4.8, KINH);
+      for (let y = -11; y <= 11; y++) for (let x = -19; x <= 19; x++) {
+        const d = x + y;
+        if (cur.get((fy + y) * W + fx + x) === KINH && ((d > 13 && d < 18) || d === 20)) put(fx + x, fy + y, KINH2);
+      }
+      const ex = fx + Math.round(mx * 1.6), ey = fy + Math.round(my * 1.4), blink = mood === 0 && t % 4.3 < 0.2;
+      if (mood === 1) {
+        for (const s of [-9, 5]) row(ex + s, ey - 4, 5, SANG);
+        for (let i = 0; i < 21; i++) for (let j = 0; j < 4; j++) if (j === 0 || j === 3 || i === 0 || i === 20) put(fx - 10 + i, fy + 2 + j, NHAT); else if (i < 1 + load * 19) put(fx - 10 + i, fy + 2 + j, SANG);
+      } else {
+        for (const s of [-10, 7]) {
+          if (blink) row(ex + s, ey, 4, SANG);
+          else if (mood === 2) [[0, 0], [1, -1], [2, -1], [3, 0], [0, 1], [3, 1], [1, 0], [2, 0], [-1, 1], [4, 1]].forEach(([a, b]) => put(ex + s + a, ey - 2 + b, SANG));
+          else for (let j = -4; j <= 3; j++) for (let i = 0; i < 4; i++) if (!((j === -4 || j === 3) && (i === 0 || i === 3))) put(ex + s + i, ey + j, j === -3 && i === 1 ? VO[0] : SANG);
+        }
+        const m = mood === 2 ? [[-4, 4], [-3, 4], [-2, 4], [-1, 4], [0, 4], [1, 4], [2, 4], [3, 4], [-3, 5], [-2, 5], [-1, 5], [0, 5], [1, 5], [2, 5], [-2, 6], [-1, 6], [0, 6], [1, 6]] : [[-4, 4], [-3, 5], [-2, 6], [-1, 6], [0, 6], [1, 6], [2, 5], [3, 4]];
+        for (const [a, b] of m) put(ex + a, ey + b, SANG);
+      }
+    });
+
+    // Tai nghe và mic
+    for (const s of [-1, 1]) {
+      const x = X + s * 27 - Math.round(mx);
+      part(() => ball(x - s * 3, Y + 2, 2.6, 8, 5, C2, [0.6, -0.2]));
+      part(() => ball(x, Y + 2, 4.4, 10, 3.4, XANH, S_XANH));
+    }
+    const ax = X - 27 - Math.round(mx);
+    part(() => { for (const [a, b] of [[0, 13], [0, 14], [1, 15], [2, 16], [3, 17], [4, 17], [5, 18], [6, 18], [7, 18], [8, 18]]) { put(ax + a, Y + b, XANH[2]); } });
+    part(() => ball(ax + 11, Y + 18, 3.4, 2.2, 2.6, C2, [0.3, -0.4]));
+
+    // Tay phải vẫy
+    const wx = 75 + Math.round(wave * 3), wy = 53 + by - Math.round(Math.abs(wave));
+    part(() => limb(62, 60 + by, 70, 65 + by, 3.2, VO, S_VO));
+    part(() => ball(62, 58 + by, 4.6, 4.6, 2, XANH, S_XANH));
+    part(() => limb(71, 63 + by, wx - 0.5, wy + 5, 3, VO, S_VO));
+    part(() => ball(71, 65 + by, 3.6, 3.6, 2, XANH, S_XANH));
+    part(() => {
+      ball(wx, wy, 4, 3.6, 2.6, VO, S_VO);
+      for (const [a, h] of [[-3, 3], [-1, 4], [1, 4], [3, 3]]) for (let j = 0; j < h; j++) put(wx + a, wy - 3 - j, VO[a > 2 ? 1 : 0]);
+      put(wx - 5, wy - 1, VO[0]); put(wx - 5, wy - 2, VO[0]);
+    });
+    return buf;
+  };
+  const C2 = C("4c7189 1f4358 142f41");
+  return { W, H, paint };
+})();
+
+{
+  const stage = $("[data-robot]"), { W, H, paint } = deskAI, g = stage.getContext("2d"), shot = new ImageData(W, H), out = new Uint32Array(shot.data.buffer);
+  stage.width = W;
+  stage.height = H;
+  // Phóng theo bội số nguyên của điểm ảnh màn hình để cạnh luôn sắc
   const fit = () => {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (sized === `${w}x${h}`) return;
-    sized = `${w}x${h}`;
-    gl.setPixelRatio(Math.min(devicePixelRatio, 2));
-    gl.setSize(w, h, false);
-    cam.aspect = w / h;
-    cam.updateProjectionMatrix();
+    const box = stage.parentElement, r = devicePixelRatio || 1, k = Math.max(1, Math.floor(Math.min(box.clientWidth / W, box.clientHeight / H) * r)) / r;
+    stage.style.width = `${W * k}px`;
+    stage.style.height = `${H * k}px`;
   };
   fit();
   addEventListener("resize", fit);
-
-  await idle();
-  gl.compile(scene, cam);
-  await idle();
   const want = { x: 0, y: 0 }, now = { x: 0, y: 0 };
-  addEventListener("pointermove", (e) => {
-    const b = stage.getBoundingClientRect();
-    want.x = clamp((e.clientX - b.left - b.width / 2) / innerWidth * 1.6, -1, 1);
-    want.y = clamp((e.clientY - b.top - b.height / 2) / innerHeight * 1.6, -1, 1);
-  });
-  const pose = (ms) => {
-    const t = ms / 1000, wave = t % 7 < 2.2 ? Math.sin((t % 7) / 2.2 * Math.PI) : 0, blink = t % 4.1 < 0.13 ? 0.1 : 1;
-    now.x += (want.x - now.x) * 0.07;
-    now.y += (want.y - now.y) * 0.07;
-    N.robot.position.y = 0.12 + Math.sin(t * 1.5) * 0.07;
-    N.robot.rotation.y = now.x * 0.25;
-    N.dau.rotation.set(0.03 + now.y * 0.3, now.x * 0.5, 0.05 * Math.sin(t * 1.3));
-    N.matT.scale.y = N.matP.scale.y = blink;
-    N.vaiT.rotation.z = -0.35 + Math.sin(t * 1.5) * 0.05;
-    N.khuyuT.rotation.z = -0.3;
-    N.vaiP.rotation.z = 1.75;
-    N.khuyuP.rotation.z = 1.55 + wave * (0.6 + 0.35 * Math.sin(t * 9));
-    gl.render(scene, cam);
+  let start = 0, scan = 7, tick = -1, loop = 0;
+  const show = (t, shown) => {
+    const s = t - scan, mood = s < 0 ? 0 : s < 1.8 ? 1 : s < 3.4 ? 2 : 0;
+    if (s > 3.4) scan = t + 7;
+    const px = paint(t, now.x, now.y, mood, clamp(s / 1.6));
+    // Hiện dần từng điểm ảnh từ trên xuống
+    for (let i = 0; i < px.length; i++) out[i] = shown >= 1 || ((i * 7919) % 101) / 101 * 0.4 + (i / W / H) * 0.6 < shown ? px[i] : 0;
+    g.putImageData(shot, 0, 0);
   };
-  stage.classList.add("ready");
-  if (still) return pose(3000);
-  new IntersectionObserver(([x]) => gl.setAnimationLoop(x.isIntersecting ? pose : null)).observe(stage);
+  const turn = (ms) => {
+    loop = requestAnimationFrame(turn);
+    start ||= ms;
+    const t = (ms - start) / 1000, f = Math.floor(t * 12);
+    if (f === tick) return;
+    tick = f;
+    now.x += (want.x - now.x) * 0.35;
+    now.y += (want.y - now.y) * 0.35;
+    show(t, t / 0.9);
+  };
+  if (still) show(1.2, 1);
+  else {
+    addEventListener("pointermove", (e) => {
+      const b = stage.getBoundingClientRect();
+      want.x = clamp((e.clientX - b.left - b.width / 2) / innerWidth * 2, -1, 1);
+      want.y = clamp((e.clientY - b.top - b.height / 3) / innerHeight * 2, -1, 1);
+    });
+    stage.addEventListener("click", () => { scan = Math.max(0, tick / 12); });
+    new IntersectionObserver(([x]) => {
+      cancelAnimationFrame(loop);
+      if (x.isIntersecting) loop = requestAnimationFrame(turn);
+    }, { threshold: 0.25 }).observe(stage);
+  }
+}
+
+/* Sơ đồ UML: khung nhìn tự đi qua từng phần, bấm vào phần nào thì dừng ở phần đó */
+{
+  const list = $$(".sheet"), tabs = $$("[data-tab]"), stop = $(".pause");
+  let at = 0, k = 0, auto = !still, near = false;
+  const run = () => {
+    sheets.classList.toggle("run", auto && near);
+    stop.textContent = auto ? stop.dataset.stop : stop.dataset.go;
+  };
+  const look = (move) => {
+    const paper = $(".paper", list[at]), points = $$("[data-at]", list[at]), board = paper.parentElement;
+    const [x0, y0, x1, y1] = points[k].dataset.at.split(",").map(Number);
+    const w = +paper.style.getPropertyValue("--w"), h = +paper.style.getPropertyValue("--h");
+    const W = board.clientWidth, H = board.clientHeight;
+    const s = Math.min(W * 0.92 / ((x1 - x0) * w), H * 0.9 / ((y1 - y0) * h), 1.15);
+    paper.classList.toggle("move", move && !still);
+    paper.style.transform = `translate(${W / 2 - (x0 + x1) / 2 * w * s}px, ${H / 2 - (y0 + y1) / 2 * h * s}px) scale(${s})`;
+    $(".net", paper).style.clipPath = `inset(${y0 * 100}% ${(1 - x1) * 100}% ${(1 - y1) * 100}% ${x0 * 100}%)`;
+    paper.style.setProperty("--f", k ? 1 : 0);
+    paper.style.setProperty("--b", (3 / s).toFixed(1));
+    points.forEach((p, n) => n === k ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current"));
+  };
+  const open = (n) => {
+    at = n; k = 0;
+    list.forEach((l, m) => l.classList.toggle("on", m === n));
+    tabs.forEach((b, m) => b.setAttribute("aria-pressed", m === n));
+    look(false);
+  };
+  tabs.forEach((b, n) => b.addEventListener("click", () => { open(n); run(); }));
+  list.forEach((l) => {
+    $$("[data-at]", l).forEach((p, n) => p.addEventListener("click", () => { k = n; auto = false; look(true); run(); }));
+    l.addEventListener("animationend", (e) => {
+      if (e.animationName !== "chay") return;
+      if (k + 1 < $$("[data-at]", l).length) { k++; look(true); } else open((at + 1) % list.length);
+    });
+  });
+  stop.hidden = still;
+  stop.addEventListener("click", () => { auto = !auto; run(); });
+  new IntersectionObserver(([x]) => { near = x.isIntersecting; run(); }, { threshold: 0.35 }).observe($(".plan"));
+  new ResizeObserver(() => look(false)).observe($(".plan"));
+  look(false);
 }
 
 /* Xem ảnh lớn */
 const view = $(".view");
 $$("[data-zoom]").forEach((btn) => btn.addEventListener("click", () => {
   const src = $("img", btn), big = $("img", view);
-  big.src = src.src;
+  big.src = btn.dataset.zoom || src.src;
   big.alt = src.alt;
   view.showModal();
 }));

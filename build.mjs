@@ -22,8 +22,11 @@ const techs = `${LANGS}, ${TOOLS}`.split(", ").map((n, k) => `<li style="--n:${k
 const SITE = "https://vihx.online/";
 const GPA = "3.0/4.0";
 const ROLE = "System Analyst / Business Analyst";
+const SKILLS = "Requirements Analysis, Database Design, Full-stack Development, UI/UX Design, Software Testing";
 const PR = "https://github.com/MinhVu309/veilnet-vpn/pull/";
 
+// Cỡ ảnh chi tiết của bốn bước
+const PEEK = [[692, 142], [420, 196], [784, 384], [569, 301]];
 // Số dòng tiền công ghi vào từng phiếu, ca kiểm thử CP-16.
 const BEFORE = [1, 6, 6, 6, 6, 6, 5, 6, 6, 6];
 
@@ -33,57 +36,71 @@ function page(lang) {
   const img = (name, w, h, alt, extra = 'loading="lazy"') =>
     `<img src="${base}assets/${name}.webp" width="${w}" height="${h}" alt="${alt}" ${extra}>`;
 
+  // Giữ nguyên tên hai tệp này khi cập nhật CV, vì GitHub cũng dẫn link tới
+  const cv = `<a class="btn ghost" href="${base}cv/Truong-Tuan-Vinh-CV${t("", "-EN")}.pdf" download>${t("Tải CV", "Download CV")}</a>`;
+
   const steps = [
     ["buoc-1-lap-phieu", 1400, 1530,
-      t("Tiếp nhận máy", "Take the machine in"),
-      t("Kỹ thuật viên ghi thông tin khách, thiết bị và mô tả sự cố. Hệ thống gợi ý nhóm yêu cầu và mức ưu tiên, người dùng vẫn là người chọn.",
-        "The technician records the customer, device and problem. The system suggests a category and priority; the person still decides."),
+      t("Tiếp nhận thiết bị", "Device intake"),
+      t("Kỹ thuật viên ghi thông tin khách, thiết bị và mô tả sự cố. Hệ thống gợi ý nhóm yêu cầu và mức ưu tiên, kỹ thuật viên quyết định.",
+        "The technician records the customer, device and problem. The system suggests a category and priority; the technician decides."),
       t("Màn hình lập phiếu tiếp nhận với thông tin khách, thiết bị và mô tả sự cố", "Intake form with customer, device and problem description")],
     ["buoc-2-trieu-chung", 1600, 1041,
-      t("Chọn triệu chứng", "Pick the symptoms"),
-      t("Mô tả tiếng Việt hoặc tiếng Anh được dùng để lọc triệu chứng, rồi thu hẹp danh sách mã lỗi liên quan từ 48 xuống còn vài mã.",
-        "A description in Vietnamese or English filters the symptoms, then narrows 48 fault codes down to the few that matter."),
+      t("Ghi nhận triệu chứng", "Symptom selection"),
+      t("Mô tả tiếng Việt hoặc tiếng Anh được dùng để lọc triệu chứng và thu hẹp 48 mã lỗi xuống các mã liên quan.",
+        "A description in Vietnamese or English filters the symptoms, then narrows 48 fault codes down to the relevant ones."),
       t("Màn hình chọn triệu chứng, còn 3 mã lỗi liên quan", "Symptom picker with 3 related fault codes left")],
     ["buoc-3-goi-y", 1600, 1536,
-      t("So sánh gợi ý", "Compare suggestions"),
-      t("Mỗi gợi ý kèm lý do: số triệu chứng khớp, độ tương đồng và độ tin cậy. Kỹ thuật viên chốt mã lỗi, AI không tự chốt.",
-        "Every suggestion shows its reasons: matching symptoms, similarity and confidence. The technician confirms the fault, never the AI."),
+      t("Gợi ý mã lỗi", "Fault code suggestions"),
+      t("Mỗi gợi ý kèm lý do: số triệu chứng khớp, độ tương đồng và độ tin cậy. Kỹ thuật viên là người xác nhận mã lỗi.",
+        "Every suggestion shows its reasons: matching symptoms, similarity and confidence. The technician confirms the fault code."),
       t("Màn hình so sánh các mã lỗi được gợi ý kèm lý do", "Suggested fault codes with the reasons behind each one")],
     ["buoc-4-chot-phi", 1600, 1000,
-      t("Chốt phí, bàn giao", "Close and hand over"),
-      t("Tổng tiền được đọc lại trước khi xác nhận. Sau khi chốt, phiếu bị khóa và chi phí không sửa được nữa.",
-        "The total is read back before confirming. Once closed, the ticket locks and its costs cannot change."),
+      t("Chốt phí và bàn giao", "Billing and handover"),
+      t("Tổng tiền được hiển thị lại để xác nhận. Sau khi chốt, phiếu được khóa và không thể sửa chi phí.",
+        "The total is shown again for confirmation. Once closed, the ticket is locked and its costs cannot be changed."),
       t("Hộp xác nhận chốt phí 850.000 đồng", "Confirmation dialog for a total of 850,000 VND")],
   ];
 
   const rules = [
     [t("Phải có bằng chứng mới được xác minh nguyên nhân hỏng", "A root cause can only be verified with evidence"), "R27, XM-12",
-      t("Xác minh xong, rồi hoàn kho đúng linh kiện dùng làm bằng chứng", "Verify it, then return the very part used as evidence"),
+      t("Xác minh nguyên nhân, sau đó hoàn kho linh kiện dùng làm bằng chứng", "Verify the cause, then return the part used as evidence"),
       t("Phiếu vẫn ghi “Đã xác minh”", "Ticket still says “Verified”"),
       t("Tự về “Chưa xác minh”", "Reverts to “Not verified”")],
-    [t("Khách chấm từ 1 đến 5 sao", "Customers rate from 1 to 5 stars"), "R3, DG-06",
-      t("Gửi thẳng 0 sao, bỏ qua giao diện", "Send 0 stars directly, bypassing the page"),
+    [t("Đánh giá dịch vụ từ 1 đến 5 sao", "Service ratings range from 1 to 5 stars"), "R3, DG-06",
+      t("Gửi request 0 sao, bỏ qua giao diện", "Send a 0-star request, bypassing the UI"),
       t("Lưu thành 5 sao", "Saved as 5 stars"),
       t("Từ chối, không lưu", "Rejected, nothing saved")],
     [t("Phiếu chỉ có bốn trạng thái", "A ticket has only four states"), "R2, TN-22",
-      t("Gửi trạng thái “Trạng thái lạ”", "Send a made-up state"),
-      t("Hệ thống nhận", "Accepted"),
+      t("Gửi trạng thái không hợp lệ", "Send an invalid state"),
+      t("Hệ thống chấp nhận", "Accepted"),
       t("Từ chối, giữ “Chờ khám”", "Rejected, stays “Waiting”")],
   ];
 
   const groups = [
-    [t("Chặn khi chưa đăng nhập", "Blocked when signed out"), 17, 25, 25],
-    [t("Phân quyền", "Permissions"), 21, 27, 27],
+    [t("Truy cập khi chưa đăng nhập", "Unauthenticated access"), 17, 25, 25],
+    [t("Phân quyền", "Authorization"), 21, 27, 27],
     [t("Tiếp nhận phiếu", "Ticket intake"), 20, 27, 27],
     [t("Đánh giá của khách", "Customer reviews"), 8, 12, 12],
     [t("Đăng nhập", "Sign-in"), 12, 15, 15],
     [t("11 nhóm còn lại", "11 other groups"), 184, 196, 197],
   ];
 
+  // Mỗi điểm nhìn: tên, rồi khung cần phóng tới (trái, trên, phải, dưới) tính theo tỉ lệ ảnh
   const uml = [
-    ["uml-use-case", 1800, 1798, t("Use case: ba tác nhân và việc mỗi người được làm", "Use cases: three actors and what each may do")],
-    ["uml-hoat-dong", 1800, 1992, t("Hoạt động: đường đi của một phiếu sửa chữa", "Activity: the path of one repair ticket")],
-    ["uml-tuan-tu", 1800, 1720, t("Tuần tự: từ triệu chứng đến lúc chốt lỗi", "Sequence: from symptoms to a confirmed fault")],
+    ["uml-use-case", 1800, 1798, "Use Case", t("Sơ đồ Use Case: ba actor và phạm vi chức năng", "Use case diagram: three actors and their functions"), [
+      [t("Ba actor và phạm vi chức năng", "Three actors and their functions"), 0, 0, 1, 1],
+      [t("«extend»: chốt lỗi sau khi chẩn đoán", "«extend»: confirming a fault after diagnosis"), 0, .38, .52, .67],
+      [t("Quản trị viên: kho tri thức, mô hình AI", "Admin: knowledge base and AI models"), .49, .07, 1, .75]]],
+    ["uml-hoat-dong", 1800, 1992, "Activity", t("Sơ đồ Activity: vòng đời phiếu sửa chữa", "Activity diagram: repair ticket life cycle"), [
+      [t("Vòng đời phiếu qua ba swimlane", "Ticket life cycle across three swimlanes"), 0, 0, 1, 1],
+      [t("Đối chiếu rule, xếp hạng mã lỗi", "Rule matching and fault ranking"), .1, .15, .74, .33],
+      [t("Chưa đạt: quay lại bước sửa chữa", "Failed check: back to repair"), 0, .43, .75, 0.698],
+      [t("Chốt phí và bàn giao", "Billing and handover"), .1, .85, 1, 1]]],
+    ["uml-tuan-tu", 1800, 1720, "Sequence", t("Sơ đồ Sequence: từ triệu chứng đến xác nhận lỗi", "Sequence diagram: from symptoms to a confirmed fault"), [
+      [t("Từ triệu chứng đến xác nhận lỗi", "From symptoms to a confirmed fault"), 0, 0, 1, 1],
+      [t("Mô hình AI chỉ chạy khi đủ điều kiện", "The AI model runs only when eligible"), .39, .15, 1, .43],
+      [t("Kiểm tra quyền và ghi trong transaction", "Permission check and writes in one transaction"), .47, .6, 1, .86]]],
   ];
 
   const prs = [
@@ -95,8 +112,8 @@ function page(lang) {
 
   const title = `${t("Trương Tuấn Vĩnh", "Truong Tuan Vinh")}, ${ROLE}`;
   const desc = t(
-    `Portfolio của Trương Tuấn Vĩnh, sinh viên năm 4 HUTECH, định hướng ${ROLE}, làm được full stack, thiết kế giao diện và kiểm thử. Đồ án IT Helpdesk với 30 ràng buộc nghiệp vụ và 454 ca kiểm thử.`,
-    `Portfolio of Truong Tuan Vinh, final-year student at HUTECH, ${ROLE}, also working in full-stack development, interface design and testing. IT Helpdesk project with 30 business rules and 454 test cases.`);
+    `Portfolio của Trương Tuấn Vĩnh, sinh viên năm 4 HUTECH, ${ROLE}. ${SKILLS}. Đồ án IT Helpdesk: 30 ràng buộc toàn vẹn, 454 test case.`,
+    `Portfolio of Truong Tuan Vinh, final-year student at HUTECH, ${ROLE}. ${SKILLS}. IT Helpdesk project: 30 integrity constraints, 454 test cases.`);
 
   return `<!doctype html>
 <html lang="${lang}">
@@ -168,13 +185,13 @@ function page(lang) {
   </nav>
   <div class="hero-text">
     <p class="role"><span>System Analyst /</span> <span>Business Analyst</span></p>
-    <p class="lead">${t("Mình viết quy tắc cho phần mềm, rồi tìm cách phá nó trước khi người dùng làm vậy.", "I write the rules software must follow, then try to break them before users do.")}</p>
-    <p class="who">${t("Sinh viên năm 4 HUTECH, đang tìm thực tập hoặc việc làm.", "Final-year student at HUTECH, open to internships and junior roles.")}</p>
-    <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a><a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
+    <p class="lead">${SKILLS.split(", ").map((s, k, a) => `<span>${s}${k < a.length - 1 ? " ·" : ""}</span>`).join(" ")}</p>
+    <p class="who">${t("Sinh viên năm 4 Hệ thống thông tin, HUTECH. Ứng tuyển Intern&nbsp;/&nbsp;Fresher.", "Final-year Information Systems student at HUTECH. Open to Intern&nbsp;/&nbsp;Fresher roles.")}</p>
+    <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a>${cv}<a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
     <dl class="proof">
-      <div class="stack"><dt>Full stack</dt><dd><ul class="techs">${techs}</ul></dd></div>
-      <div><dt>${t("Thiết kế giao diện", "Interface design")}</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a></dd></div>
-      <div><dt>${t("Kiểm thử", "Testing")}</dt><dd><a href="#kiem-thu">${t("454 ca, đạt 453", "454 cases, 453 pass")}</a></dd></div>
+      <div class="stack"><dt>Full-stack</dt><dd><ul class="techs">${techs}</ul></dd></div>
+      <div><dt>UI/UX Design</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a>, <a href="#du-an-khac">Motion</a></dd></div>
+      <div><dt>Software Testing</dt><dd><a href="#kiem-thu">${t("454 test case, 453 pass", "454 test cases, 453 pass")}</a></dd></div>
     </dl>
   </div>
   <div class="badge" data-badge>
@@ -204,35 +221,35 @@ function page(lang) {
 <main id="main">
 <section class="trace" aria-labelledby="h-trace"><div class="pin"><div class="wrap trace-in">
   <div class="trace-text">
-    <h2 id="h-trace">${t("Bấm sáu lần, khách chỉ được trả tiền một lần", "Six clicks, but the customer pays once")}</h2>
-    <p>${t("Đây là một quy tắc trong đồ án của mình: phiếu sửa chữa đã chốt phí thì không được chốt lại. Để thử, bài kiểm thử gửi sáu yêu cầu chốt phí cùng lúc cho mỗi phiếu, trên mười phiếu, tiền công 100.000đ một phiếu.",
-      "This is one rule from my specialised project: a repair ticket that has been closed cannot be charged again. The test sends six closing requests at the same moment for each of ten tickets, with a labour fee of 100,000 VND each.")}</p>
+    <h2 id="h-trace">${t("Race condition khi chốt phí đồng thời", "Race condition in concurrent billing")}</h2>
+    <p>${t("Ràng buộc R29 trong đồ án chuyên ngành: phiếu sửa chữa đã chốt phí thì không được chốt lại. Test case gửi sáu request chốt phí đồng thời cho mỗi phiếu, trên mười phiếu, tiền công 100.000đ một phiếu.",
+      "Constraint R29 from my specialised project: a closed repair ticket cannot be charged again. The test case sends six concurrent closing requests for each of ten tickets, with a labour fee of 100,000 VND each.")}</p>
     <div class="switch" role="group" aria-label="${t("Chọn lần chạy", "Choose a run")}">
       <button type="button" data-run="before" aria-pressed="true">${t("Lần chạy đầu", "First run")}</button>
       <button type="button" data-run="after" aria-pressed="false">${t("Sau khi sửa", "After the fix")}</button>
     </div>
     <div class="say" aria-live="polite">
-      <p data-say="before">${t("Chín trên mười phiếu bị ghi lặp. Hệ thống đọc trạng thái rồi mới ghi, nên các yêu cầu đến cùng lúc đều tưởng phiếu còn mở.",
-        "Nine of ten tickets were charged repeatedly. The system read the state first and wrote later, so simultaneous requests all believed the ticket was open.")}</p>
-      <p data-say="after" hidden>${t("Không phiếu nào bị ghi lặp. Phiếu được khóa ngay trong giao dịch: yêu cầu đầu tiên đi qua, năm yêu cầu sau bị từ chối.",
+      <p data-say="before">${t("Chín trên mười phiếu bị ghi lặp. Hệ thống đọc trạng thái rồi mới ghi, nên các request đồng thời đều thấy phiếu còn mở.",
+        "Nine of ten tickets were charged repeatedly. The system read the state first and wrote later, so concurrent requests all saw the ticket as open.")}</p>
+      <p data-say="after" hidden>${t("Không phiếu nào bị ghi lặp. Phiếu được khóa ngay trong transaction: request đầu tiên thành công, năm request sau bị từ chối.",
         "No ticket was charged twice. The ticket is now locked inside the transaction: the first request goes through, the other five are refused.")}</p>
     </div>
   </div>
   <figure class="chart" data-state="before" >
-    <p class="total"><span class="num" data-total>5.400.000đ</span> <span>${t("tiền công được ghi, đúng ra là 1.000.000đ", "labour recorded in VND, should be 1.000.000đ")}</span></p>
+    <p class="total"><span class="num" data-total>${t("5.400.000đ", "5,400,000₫")}</span> <span>${t("tiền công được ghi, đúng ra là 1.000.000đ", "labour charges recorded, expected 1,000,000₫")}</span></p>
     <div class="cols" role="img" aria-label="${t("Lần đầu, số dòng tiền công của mười phiếu lần lượt là 1, 6, 6, 6, 6, 6, 5, 6, 6, 6. Sau khi sửa, cả mười phiếu đều có đúng 1 dòng.", "First run: labour lines per ticket were 1, 6, 6, 6, 6, 6, 5, 6, 6, 6. After the fix all ten have exactly 1.")}">
       ${BEFORE.map((n, c) => `<div class="col">${Array.from({ length: 6 }, (_, i) => `<i class="${i === 0 ? "ok" : i < n ? "dup" : "none"}" style="--d:${c * 28 + (5 - i) * 34}ms"></i>`).join("")}</div>`).join("\n      ")}
     </div>
-    <figcaption>${t("Mỗi cột là một phiếu, mỗi ô là một lần tiền công được ghi. Quy tắc R29, ca kiểm thử CP-16, ngày 22/12/2026.", "Each column is a ticket, each block one labour charge. Rule R29, test case CP-16, 22 December 2026.")}</figcaption>
+    <figcaption>${t("Mỗi cột là một phiếu, mỗi ô là một lần tiền công được ghi. Test case CP-16, ngày 22/12/2026.", "Each column is a ticket, each block one labour charge. Test case CP-16, 22 December 2026.")}</figcaption>
   </figure>
 </div></div></section>
 
 <section class="rules wrap" aria-labelledby="h-rules">
-  <h2 id="h-rules">${t("Ba quy tắc khác cũng từng bị phá", "Three more rules that broke")}</h2>
+  <h2 id="h-rules">${t("Ba lỗi ràng buộc toàn vẹn khác đã khắc phục", "Three more integrity constraint defects, fixed")}</h2>
   <table class="rt">
-    <thead><tr><th scope="col">${t("Quy tắc", "Rule")}</th><th scope="col">${t("Cách thử", "How it was tested")}</th><th scope="col">${t("Lần chạy đầu", "First run")}</th><th scope="col">${t("Sau khi sửa", "After the fix")}</th></tr></thead>
+    <thead><tr><th scope="col">${t("Ràng buộc", "Constraint")}</th><th scope="col">Test scenario</th><th scope="col">${t("Lần chạy đầu", "First run")}</th><th scope="col">${t("Sau khi sửa", "After the fix")}</th></tr></thead>
     <tbody>
-    ${rules.map(([r, id, how, a, b]) => `<tr><th scope="row">${r}<small>${id}</small></th><td data-l="${t("Cách thử", "How")}">${how}</td><td class="bad" data-l="${t("Lần chạy đầu", "First run")}">${a}</td><td class="good" data-l="${t("Sau khi sửa", "After")}">${b}</td></tr>`).join("\n    ")}
+    ${rules.map(([r, id, how, a, b]) => `<tr><th scope="row">${r}<small>${id}</small></th><td data-l="Test scenario">${how}</td><td class="bad" data-l="${t("Lần chạy đầu", "First run")}">${a}</td><td class="good" data-l="${t("Sau khi sửa", "After")}">${b}</td></tr>`).join("\n    ")}
     </tbody>
   </table>
 </section>
@@ -240,49 +257,56 @@ function page(lang) {
 <section class="case" id="do-an" aria-labelledby="h-case">
   <div class="wrap">
     <div class="case-head"><div class="case-text">
-      <h2 id="h-case">${t("IT Helpdesk: quản lý chẩn đoán và giải pháp sự cố máy tính", "IT Helpdesk: diagnosing and resolving computer faults")}</h2>
+      <h2 id="h-case">${t("IT Helpdesk: quản&nbsp;lý chẩn&nbsp;đoán và giải&nbsp;pháp sự&nbsp;cố máy&nbsp;tính", "IT Helpdesk: diagnosing and resolving computer faults")}</h2>
       <div>
-        <p>${t("Đồ án chuyên ngành, làm cá nhân từ tháng 8/2026. Website giúp cửa hàng sửa máy tính theo dõi một chiếc máy từ lúc nhận đến lúc trả khách.",
-          "Specialised project, built individually since August 2026. The website lets a computer repair shop follow a machine from intake to handover.")}</p>
-        <p>${t("Mình phân tích nghiệp vụ, vẽ UML, thiết kế cơ sở dữ liệu 20 bảng với 30 ràng buộc, rồi xây ứng dụng bằng ASP.NET Core 8 MVC, SQL Server, ONNX Runtime và ML.NET.",
-          "I analysed the process, drew the UML, designed a 20-table database with 30 integrity rules, then built it with ASP.NET Core 8 MVC, SQL Server, ONNX Runtime and ML.NET.")}</p>
-        <p><a href="${GH}/Specialized-Project-DACN">${t("Xem mã nguồn trên GitHub", "Source code on GitHub")}</a></p>
+        <p>${t("Đồ án chuyên ngành, làm cá nhân từ tháng 8/2026. Hệ thống quản lý quy trình sửa chữa cho cửa hàng máy tính, từ tiếp nhận đến bàn giao.",
+          "Specialised project, built individually since August 2026. A repair management system for computer shops, from intake to handover.")}</p>
+        <p>${t("Phạm vi: phân tích nghiệp vụ, mô hình hóa UML, thiết kế database 20 bảng với 30 ràng buộc toàn vẹn và phát triển full-stack bằng ASP.NET Core 8 MVC, SQL Server, ONNX Runtime và ML.NET.",
+          "Scope: business analysis, UML modelling, database design with 20 tables and 30 integrity constraints, and full-stack development with ASP.NET Core 8 MVC, SQL Server, ONNX Runtime and ML.NET.")}</p>
+        <p><a href="${GH}/Specialized-Project-DACN">${t("Source code trên GitHub", "Source code on GitHub")}</a></p>
       </div></div>
-      <div class="robot"><canvas data-robot="${base}assets/" role="img" aria-label="${t("DeskAI, robot trợ lý của IT Helpdesk, nhìn theo con trỏ chuột", "DeskAI, the IT Helpdesk assistant robot, looking at your cursor")}"></canvas></div>
+      <div class="robot"><canvas data-robot role="img" aria-label="${t("DeskAI, robot trợ lý của IT Helpdesk theo phong cách pixel, đeo tai nghe và cầm cờ lê", "DeskAI, the IT Helpdesk assistant robot in pixel art, wearing a headset and holding a wrench")}"></canvas></div>
     </div>
 
   </div>
   <div class="walk"><div class="pin"><div class="wrap walk-in">
     <div class="walk-side">
-      <h3>${t("Một chiếc máy đi qua hệ thống", "One machine through the system")}</h3>
+      <h3>${t("Quy trình xử lý phiếu sửa chữa", "Repair ticket workflow")}</h3>
       <ol>
         ${steps.map((s, i) => `<li${i ? "" : ' class="on"'}><button type="button" data-step="${i}">${s[3]}</button><p>${s[4]}</p></li>`).join("\n        ")}
       </ol>
     </div>
     <div class="deck">
-      ${steps.map((s, i) => `<button type="button" class="card zoom" data-zoom data-t="${s[3]}" style="--k:${i}">${img(s[0], s[1], s[2], s[5])}</button>`).join("\n      ")}
+      ${steps.map((s, i) => `<div class="card c${i + 1}"><button type="button" class="win zoom" data-zoom><span class="win-bar"><b>IT Helpdesk</b> ${s[3]}</span><span class="scr">${img(s[0], s[1], s[2], s[5])}</span></button><span class="peek" aria-hidden="true">${img("chi-tiet-" + (i + 1), ...PEEK[i], "")}</span></div>`).join("\n      ")}
     </div>
   </div></div></div>
 
-  <div class="sheets" aria-labelledby="h-uml">
+  <div class="sheets" role="group" aria-labelledby="h-uml">
     <div class="wrap">
-      <h3 id="h-uml">${t("Bản vẽ trước khi viết mã", "Drawings before code")}</h3>
-      <ul>
-        ${uml.map(([n, w, h, c]) => `<li><button type="button" class="zoom" data-zoom>${img(n, w, h, c)}</button><span>${c}</span></li>`).join("\n        ")}
-      </ul>
+      <div class="sh-head">
+        <h3 id="h-uml">${t("Thiết kế hệ thống với UML", "System design in UML")}</h3>
+        <div class="tabs" role="group" aria-label="${t("Chọn sơ đồ", "Choose a diagram")}">${uml.map((u, i) => `<button type="button" data-tab="${i}" aria-pressed="${!i}">${u[3]}</button>`).join("")}</div>
+      </div>
+      <div class="plan">
+        ${uml.map(([n, w, h, , c, pts], i) => `<div class="sheet${i ? "" : " on"}">
+          <div class="board"><button type="button" class="paper zoom" data-zoom="${base}assets/${n}.webp" style="--w:${w};--h:${h}">${img(n, w, h, c)}${img(n, w, h, "", 'class="net" loading="lazy"')}</button></div>
+          <ol>${pts.map(([p, ...at], k) => `<li><button type="button" data-at="${at}"${k ? "" : ' aria-current="true"'}>${p}</button></li>`).join("")}</ol>
+        </div>`).join("\n        ")}
+      </div>
+      <button type="button" class="pause" data-stop="${t("Tạm dừng", "Pause")}" data-go="${t("Tự chạy", "Play")}" hidden>${t("Tạm dừng", "Pause")}</button>
     </div>
   </div>
 
   <div class="wrap">
     <div class="tests" id="kiem-thu">
       <div>
-        <h3>${t("Kiểm thử, sửa, chạy lại", "Test, fix, run again")}</h3>
-        <p>${t("Cùng một bộ 303 ca: lần đầu đạt 262, sau khi sửa đạt 302. Bộ ca hiện đã mở rộng lên 454, đạt 453.",
-          "The same 303 cases: 262 passed at first, 302 after fixes. The suite has since grown to 454 cases, with 453 passing.")}</p>
+        <h3>${t("Kết quả kiểm thử", "Test results")}</h3>
+        <p>${t("Cùng bộ 303 test case: lần đầu pass 262, sau khi sửa pass 302. Bộ test hiện có 454 test case, pass 453, gồm Functional, Authorization và Negative Testing.",
+          "Same 303 test cases: 262 passed on the first run, 302 after fixes. The suite now has 454 test cases, 453 passing, covering functional, authorization and negative testing.")}</p>
       </div>
       <div>
         <table class="gt">
-          <thead><tr><th scope="col">${t("Nhóm ca", "Group")}</th><th scope="col">${t("Lần đầu", "First")}</th><th scope="col">${t("Đã sửa", "Fixed")}</th><th scope="col">${t("Tổng", "Total")}</th></tr></thead>
+          <thead><tr><th scope="col">${t("Nhóm test case", "Test group")}</th><th scope="col">${t("Lần đầu", "First")}</th><th scope="col">${t("Đã sửa", "Fixed")}</th><th scope="col">${t("Tổng", "Total")}</th></tr></thead>
           <tbody>${groups.map(([g, a, b, n]) => `<tr><th scope="row">${g}<span class="bar" style="--a:${a / n};--b:${b / n}"></span></th><td>${a}</td><td>${b}</td><td>${n}</td></tr>`).join("")}</tbody>
           <tfoot><tr><th scope="row">${t("Cộng", "All")}</th><td>262</td><td>302</td><td>303</td></tr></tfoot>
         </table>
@@ -290,10 +314,10 @@ function page(lang) {
     </div>
 
     <div class="limits">
-      <h3>${t("Những gì chưa xong", "What is not done yet")}</h3>
+      <h3>${t("Giới hạn hiện tại", "Known limitations")}</h3>
       <ul>
-        <li>${t("Một ca vẫn trượt vì thiếu tệp mô hình ML.NET. Khi đó hệ thống dùng luật và mô hình ONNX, cột dự đoán của ML.NET để trống.", "One case still fails because an ML.NET model file is missing. The system falls back to rules and the ONNX model, and leaves the ML.NET prediction empty.")}</li>
-        <li>${t("AI gợi ý đúng mức ưu tiên cho 30 trên 40 mô tả, dùng luật thuần được 17. Tập này từng dùng khi phát triển nên chưa phải đánh giá độc lập.", "AI-assisted priority suggestions were right for 30 of 40 descriptions, against 17 with rules alone. That set was also used during development, so it is not an independent evaluation.")}</li>
+        <li>${t("Một test case còn fail vì thiếu tệp mô hình ML.NET. Khi đó hệ thống dùng rule và mô hình ONNX, dự đoán của ML.NET để trống.", "One test case still fails because an ML.NET model file is missing. The system falls back to rules and the ONNX model, and leaves the ML.NET prediction empty.")}</li>
+        <li>${t("AI gợi ý đúng mức ưu tiên cho 30 trên 40 mô tả, so với 17 khi chỉ dùng rule. Tập dữ liệu này từng dùng khi phát triển nên chưa phải đánh giá độc lập.", "AI-assisted priority suggestions were right for 30 of 40 descriptions, against 17 with rules alone. That set was also used during development, so it is not an independent evaluation.")}</li>
       </ul>
     </div>
   </div>
@@ -306,12 +330,12 @@ function page(lang) {
   <article class="veil">
     <div>
       <h3>VeilNet VPN</h3>
-      <p>${t("Đồ án nhóm năm người, môn Lập trình mạng: một VPN tự viết bằng Go với đường hầm mã hóa qua UDP. Mình phụ trách ứng dụng client trên Linux, Windows và trang web quản trị.",
-        "A five-person networking project: a VPN written in Go with an encrypted tunnel over UDP. I own the client for Linux and Windows and the admin web app.")}</p>
-      <p><a href="https://github.com/MinhVu309/veilnet-vpn">${t("Xem kho mã của nhóm", "Team repository")}</a></p>
+      <p>${t("Đồ án nhóm năm người, môn Lập trình mạng: VPN xây dựng bằng Go với đường hầm mã hóa qua UDP. Vai trò: phát triển client Linux, Windows và web admin.",
+        "A five-person networking project: a VPN written in Go with an encrypted tunnel over UDP. Role: Linux and Windows client, admin web app.")}</p>
+      <p><a href="https://github.com/MinhVu309/veilnet-vpn">${t("Repository của nhóm", "Team repository")}</a></p>
     </div>
     <div>
-      <p>${t("Mười pull request phần việc của mình đã được nhóm duyệt và gộp. Bốn cái đáng xem:", "Ten pull requests for my tasks have been merged by the team. Four worth opening:")}</p>
+      <p>${t("Mười pull request đã được nhóm review và merge. Tiêu biểu:", "Ten pull requests reviewed and merged by the team. Highlights:")}</p>
       <ul class="prs">
         ${prs.map(([n, d]) => `<li><a href="${PR}${n}">${d}</a></li>`).join("\n        ")}
       </ul>
@@ -320,18 +344,18 @@ function page(lang) {
 
   <div class="phones">
     <article>
-      <div class="ph" data-drift>${img("roll-call", 720, 1600, t("Màn hình chính ứng dụng Roll-Call", "Roll-Call home screen"))}</div>
+      <div class="ph" data-drift><div class="ph-in"><span class="dev sau">${img("roll-call-toi", 720, 1600, t("Màn hình chính Roll-Call, giao diện tối", "Roll-Call home screen, dark theme"))}</span><span class="dev">${img("roll-call", 720, 1600, t("Màn hình chính ứng dụng Roll-Call", "Roll-Call home screen"))}</span></div></div>
       <h3>Roll-Call</h3>
-      <p>${t("App điểm danh sinh viên, mình xây dựng. Mã QR chỉ sống 90 giây và phải khớp vị trí GPS, để không ai điểm danh hộ qua ảnh chụp màn hình. Ba vai trò: quản trị, giảng viên, sinh viên.",
-        "Student attendance app, built by me. The QR code lives for 90 seconds and must match the GPS position, so a forwarded screenshot does not count. Three roles: admin, lecturer, student.")}</p>
+      <p>${t("App điểm danh sinh viên, mình xây dựng. QR Code có hiệu lực 90 giây, kết hợp xác thực vị trí GPS để hạn chế điểm danh hộ. Ba vai trò: quản trị, giảng viên, sinh viên.",
+        "Student attendance app, built by me. QR codes expire after 90 seconds and are checked against GPS location to limit proxy attendance. Three roles: admin, lecturer, student.")}</p>
       <p class="tech">Flutter, REST API</p>
       <p><a href="${GH}/Roll-Call">${t("Xem Roll-Call trên GitHub", "Roll-Call on GitHub")}</a></p>
     </article>
     <article>
-      <div class="ph" data-drift>${img("motion", 720, 1600, t("Màn hình đăng nhập ứng dụng Motion", "Motion sign-in screen"))}</div>
+      <div class="ph" data-drift><div class="ph-in"><span class="dev">${img("motion", 720, 1600, t("Màn hình đăng nhập ứng dụng Motion", "Motion sign-in screen"))}</span></div></div>
       <h3>Motion</h3>
-      <p>${t("App Android theo dõi dấu hiệu té ngã, mình xây dựng. Khi nghi có té, app hỏi lại trước, không thấy trả lời mới gửi SOS cho người thân qua SIM.",
-        "Android app that watches for signs of a fall, built by me. It asks the wearer first, and only sends an SOS through the SIM when nobody answers.")}</p>
+      <p>${t("App Android phát hiện dấu hiệu té ngã, mình xây dựng. App yêu cầu người dùng xác nhận trước; nếu không có phản hồi, app gửi SOS cho người thân qua SIM.",
+        "Android app that detects signs of a fall, built by me. It asks the user to confirm first and sends an SOS to relatives via SIM if there is no response.")}</p>
       <p class="tech">Flutter, Node.js, PostgreSQL</p>
       <p><a href="${GH}/Motion">${t("Xem Motion trên GitHub", "Motion on GitHub")}</a></p>
     </article>
@@ -341,17 +365,17 @@ function page(lang) {
 <section class="about wrap" id="ve-minh" aria-labelledby="h-about">
   <h2 id="h-about">${t("Về mình", "About me")}</h2>
   <div class="about-text">
-    <p>${t("Mình thích lắng nghe, hỏi cho rõ rồi mới vẽ. Lần đầu làm quen với kiểm thử là khi hỗ trợ một người anh đi trước kiểm thử hệ thống, từ đó mình hay nhìn phần mềm từ phía người dùng nó.",
-      "I like to listen and ask until things are clear before I draw anything. I first met testing while helping a more experienced colleague test a system, and have looked at software from the user's side ever since.")}</p>
-    <p>${t("Ngoài giờ học, mình dựng video kể chuyện lịch sử bằng tranh và giọng dẫn: trận Bạch Đằng năm 938, Hai Bà Trưng, Joan of Arc.",
-      "Outside class I make illustrated, narrated history videos: the 938 battle of Bach Dang, the Trung Sisters, Joan of Arc.")}</p>
+    <p>${t("Mình luôn làm rõ yêu cầu trước khi thiết kế. Trải nghiệm Software Testing đầu tiên là hỗ trợ một người anh đi trước kiểm thử hệ thống, từ đó mình đánh giá phần mềm theo góc nhìn của người dùng.",
+      "I clarify requirements before designing. My first software testing experience was helping a more experienced colleague test a system, and I have assessed software from the user's perspective ever since.")}</p>
+    <p>${t("Ngoài giờ học, mình sản xuất video lịch sử bằng tranh minh họa và giọng dẫn: trận Bạch Đằng năm 938, Hai Bà Trưng, Joan of Arc.",
+      "Outside class I produce illustrated, narrated history videos: the 938 battle of Bach Dang, the Trung Sisters, Joan of Arc.")}</p>
   </div>
   <dl>
     <div><dt>${t("Học vấn", "Education")}</dt><dd>${t(`Đại học Công nghệ TP.HCM (HUTECH), 2023 đến 2027 (dự kiến). Công nghệ thông tin, chuyên ngành Hệ thống thông tin. GPA ${GPA}.`, `HUTECH University, 2023 to 2027 (expected). Information Technology, majoring in Information Systems. GPA ${GPA}.`)}</dd></div>
-    <div><dt>${t("Phân tích, thiết kế", "Analysis and design")}</dt><dd>${t("Use case, sơ đồ hoạt động và tuần tự, ERD, ràng buộc nghiệp vụ. StarUML, PowerDesigner.", "Use cases, activity and sequence diagrams, ERD, business rules. StarUML, PowerDesigner.")}</dd></div>
-    <div><dt>${t("Kỹ thuật", "Technical")}</dt><dd>${t(LANGS + ", " + TOOLS + ". Đọc và review mã để hiểu logic xử lý.", LANGS + ", " + TOOLS + ". Reading and reviewing code to understand its logic.")}</dd></div>
-    <div><dt>${t("Làm việc cùng AI", "Working with AI")}</dt><dd>${t("Dùng trợ lý AI trong mọi phần việc, từ phân tích, viết mã đến kiểm thử, và tự quyết định kết quả nào được đưa vào sản phẩm.", "I use AI assistants in every part of the work, from analysis to code to testing, and decide myself what goes into the product.")}</dd></div>
-    <div><dt>${t("Tiếng Anh", "English")}</dt><dd>B1</dd></div>
+    <div><dt>System Analysis &amp; Design</dt><dd>${t("UML (Use Case, Activity, Sequence), ERD, business rule. StarUML, PowerDesigner.", "UML (Use Case, Activity, Sequence), ERD, business rules. StarUML, PowerDesigner.")}</dd></div>
+    <div><dt>Full-stack Development</dt><dd>${LANGS}, ${TOOLS}. Code review.</dd></div>
+    <div><dt>AI-assisted Development</dt><dd>${t("Ứng dụng AI trong phân tích, lập trình và kiểm thử; tự review và quyết định kết quả đưa vào sản phẩm.", "AI applied across analysis, coding and testing; I review the output and decide what goes into the product.")}</dd></div>
+    <div><dt>English</dt><dd>B1</dd></div>
   </dl>
 </section>
 </main>
@@ -361,9 +385,9 @@ function page(lang) {
     <div class="end-main">
       <div>
         <h2>${t("Mình đang tìm vị trí System Analyst hoặc Business Analyst", "I am looking for a System Analyst or Business Analyst role")}</h2>
-        <p class="end-lead">${t("Mình sẵn sàng đi thực tập hoặc làm ở vị trí cho người mới. Nếu thấy phù hợp, hãy gửi mô tả công việc qua email, mình sẽ phản hồi kèm CV.",
-          "Open to internships and junior positions. If this looks like a fit, email me the job description and I will reply with my CV.")}</p>
-        <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a> <button class="btn ghost" type="button" data-copy="${EMAIL}" data-done="${t("Đã sao chép", "Copied")}" hidden><span aria-live="polite">${t("Sao chép email", "Copy email")}</span></button></p>
+        <p class="end-lead">${t("Sẵn sàng cho vị trí Intern&nbsp;/&nbsp;Fresher. Nếu phù hợp, vui lòng gửi JD qua email.",
+          "Open to Intern&nbsp;/&nbsp;Fresher roles. If this looks like a fit, please email me the job description.")}</p>
+        <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a> ${cv} <button class="btn ghost" type="button" data-copy="${EMAIL}" data-done="${t("Đã sao chép", "Copied")}" hidden><span aria-live="polite">${t("Sao chép email", "Copy email")}</span></button></p>
       </div>
       <svg class="end-v" viewBox="4 10 57 50" aria-hidden="true"><path class="ev-a" d="M7 24H21L31 47L27.500 57H21Z"/><path class="ev-b" d="M21 57H34L58 13H44.500Z"/><path class="ev-line" pathLength="1" d="M21 57L7 24H21L28.910 42.190L44.500 13H58L34 57Z"/></svg>
     </div>
@@ -371,7 +395,7 @@ function page(lang) {
       <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
       <div><dt>${t("Điện thoại", "Phone")}</dt><dd><a href="tel:+84979190927">0979 190 927</a></dd></div>
       <div><dt>${t("Nhắn tin", "Message")}</dt><dd><a href="https://zalo.me/0979190927">Zalo</a>, <a href="https://wa.me/84979190927">WhatsApp</a></dd></div>
-      <div><dt>${t("Mã nguồn", "Code")}</dt><dd><a href="${GH}">github.com/Vinh-205</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href="${GH}">github.com/Vinh-205</a></dd></div>
     </dl>
     <div class="end-bar">
       <p>© 2026 ${t("Trương Tuấn Vĩnh", "Truong Tuan Vinh")}</p>
