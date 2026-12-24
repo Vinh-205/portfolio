@@ -38,6 +38,8 @@ function page(lang) {
     `<img src="${base}assets/${name}.webp" width="${w}" height="${h}" alt="${alt}" ${extra}>`;
 
   // Giữ nguyên tên hai tệp này khi cập nhật CV, vì GitHub cũng dẫn link tới
+  // Các cụm chữ trên trang CV, tính theo phần trăm trang, xếp từ trên xuống dưới
+  const CV_BLOCKS = [[45, 4, 52, 25.5], [45, 30, 52, 4], [4, 35.3, 92, 5], [4, 43, 92, 5.6], [4, 51.2, 42, 13.2], [45, 51.2, 52, 4], [45, 55.6, 52, 19], [3, 64.8, 43.5, 21.8], [45, 76.8, 52, 15.4], [3, 87.2, 43.5, 11.6], [60, 95, 37, 4]];
   const CV = `${base}cv/Truong-Tuan-Vinh-CV${t("", "-EN")}`;
   const cv = `<a class="btn ghost" href="${CV}.pdf" data-cv>${t("Xem CV", "View CV")}</a>`;
 
@@ -414,7 +416,7 @@ function page(lang) {
 <dialog class="view" aria-label="${t("Xem ảnh lớn", "Full image")}"><button type="button" data-close>${t("Đóng", "Close")}</button><div><img alt=""></div></dialog>
 <dialog class="cv" aria-labelledby="h-cv">
   <div class="cv-bar"><strong id="h-cv">${t("CV Trương Tuấn Vĩnh", "Truong Tuan Vinh")}</strong><a class="btn" href="${CV}.pdf" download>${t("Tải PDF", "Download PDF")}</a><button class="btn ghost" type="button">${t("Đóng", "Close")}</button></div>
-  <div class="cv-page"><div class="cv-sheet"><img data-src="${CV}.webp?v=${ver(`cv/Truong-Tuan-Vinh-CV${t("", "-EN")}.webp`)}" width="1600" height="2263" alt="${t("Nội dung CV của Trương Tuấn Vĩnh, có thể tải bản PDF ở nút phía trên", "CV of Truong Tuan Vinh, also available as a PDF from the button above")}"><i class="cv-ink" data-mask="${base}cv/chu${t("", "-en")}.webp?v=${ver(`cv/chu${t("", "-en")}.webp`)}"><b></b></i><i class="cv-beam"></i><i class="cv-beam cv-line"></i></div></div>
+  <div class="cv-page"><div class="cv-sheet"><img data-src="${CV}.webp?v=${ver(`cv/Truong-Tuan-Vinh-CV${t("", "-EN")}.webp`)}" width="1600" height="2263" alt="${t("Nội dung CV của Trương Tuấn Vĩnh, có thể tải bản PDF ở nút phía trên", "CV of Truong Tuan Vinh, also available as a PDF from the button above")}">${["quang", "chu"].map((n) => `<i class="cv-ink ${n}" data-mask="${base}cv/${n}${t("", "-en")}.webp?v=${ver(`cv/${n}${t("", "-en")}.webp`)}">${CV_BLOCKS.map(([x, y, w, h]) => `<b style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></b>`).join("")}</i>`).join("")}</div></div>
 </dialog>
 <dialog class="pick" aria-labelledby="h-pick">
   <strong id="h-pick"></strong>

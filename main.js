@@ -621,31 +621,37 @@ const deskAI = (() => {
 
 /* Xem trước CV: chạm vào trang để phóng to hoặc thu nhỏ, không có JS thì nút mở thẳng file PDF */
 {
-  const box = $("dialog.cv"), page = $(".cv-page", box), sheet = $(".cv-sheet", page), img = $("img", page), ink = $(".cv-ink", page);
+  const box = $("dialog.cv"), page = $(".cv-page", box), sheet = $(".cv-sheet", page), img = $("img", page);
+  const [halo, ink] = $$(".cv-ink", page).map((l) => [...l.children]);
   let ready;
   const load = () => ready ||= (() => {
-    const mask = new Image();
     img.src = img.dataset.src;
-    mask.src = ink.dataset.mask;
-    ink.style.maskImage = `url("${mask.src}")`;
-    return Promise.race([Promise.all([img.decode(), mask.decode()]).then(() => true, () => false), new Promise((r) => setTimeout(r, 4000, false))]);
-  })();
-  $$("[data-cv]").forEach((a) => a.addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    page.classList.remove("big");
-    sheet.classList.remove("lit");
-    sheet.classList.toggle("dark", !still);
-    box.showModal();
-    page.scrollTo(0, 0);
-    // Ánh sáng quét từ trên xuống, chữ sáng lên theo; không tải được mặt nạ thì hiện CV bình thường
-    load().then((ok) => {
-      sheet.classList.remove("dark");
-      if (ok && !still) sheet.classList.add("lit");
+    const masks = still ? [] : $$(".cv-ink", page).map((l) => {
+      const m = new Image();
+      m.src = l.dataset.mask;
+      l.style.maskImage = `url("${m.src}")`;
+      return m;
     });
-  }));
-  $$("[data-cv]").forEach((a) => a.addEventListener("pointerenter", load, { once: true }));
-  $(".cv-beam", page).addEventListener("animationend", () => sheet.classList.remove("lit"));
+    return Promise.all([img, ...masks].map((m) => m.decode())).then(() => true, () => false);
+  })();
+  // Ánh sáng lóe bên trong nét chữ, lần lượt từng cụm từ trên xuống; cụm nằm dưới sẽ lóe khi cuộn tới
+  const eye = new IntersectionObserver((list) => list.filter((x) => x.isIntersecting).forEach((x, k) => {
+    eye.unobserve(x.target);
+    [x.target, halo[ink.indexOf(x.target)]].forEach((n) => { n.style.setProperty("--d", `${k * 170}ms`); n.classList.add("go"); });
+  }), { root: page, threshold: 0.35 });
+  $$("[data-cv]").forEach((a) => {
+    a.addEventListener("pointerenter", load, { once: true });
+    a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      page.classList.remove("big");
+      eye.disconnect();
+      [...halo, ...ink].forEach((n) => n.classList.remove("go"));
+      box.showModal();
+      page.scrollTo(0, 0);
+      load().then((ok) => { if (ok && !still && box.open) ink.forEach((n) => eye.observe(n)); });
+    });
+  });
   img.addEventListener("click", (e) => {
     const r = img.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height;
     page.classList.toggle("big");
