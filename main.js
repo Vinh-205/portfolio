@@ -1,0 +1,285 @@
+const root = document.documentElement;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wide = matchMedia("(min-width: 821px) and (min-height: 620px)");
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+const pinned = () => wide.matches && !still;
+
+// Tiến độ cuộn qua một cảnh được ghim: 0 lúc bắt đầu, 1 lúc rời đi
+const progress = (el) => {
+  const box = el.getBoundingClientRect();
+  return clamp(-box.top / (box.height - innerHeight));
+};
+const goTo = (el, p) => {
+  const box = el.getBoundingClientRect();
+  scrollTo({ top: scrollY + box.top + p * (box.height - innerHeight), behavior: "smooth" });
+};
+const onView = (el, run, margin = "0px 0px -25% 0px") => {
+  const io = new IntersectionObserver((list) => {
+    if (list.some((x) => x.isIntersecting)) { io.disconnect(); run(); }
+  }, { rootMargin: margin });
+  io.observe(el);
+};
+root.classList.toggle("pinned", pinned());
+wide.addEventListener("change", () => { root.classList.toggle("pinned", pinned()); draw(); });
+if (still) $$("svg").forEach((s) => s.pauseAnimations());
+
+/* Quy tắc R29 */
+const trace = $(".trace");
+const chart = $(".chart");
+const total = $("[data-total]");
+const SUM = { empty: 0, before: 5400000, after: 1000000 };
+const money = (n) => `${n.toString().replace(/\B(?=(\d{3})+$)/g, ".")}đ`;
+let shown = SUM.before, count;
+
+function setRun(run) {
+  if (chart.dataset.state === run) return;
+  chart.dataset.state = run;
+  $$("[data-run]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.run === run));
+  if (run !== "empty") $$("[data-say]").forEach((p) => (p.hidden = p.dataset.say !== run));
+  cancelAnimationFrame(count);
+  const from = shown, to = SUM[run], start = performance.now(), time = still ? 1 : 850;
+  const tick = (now) => {
+    const p = clamp((now - start) / time);
+    shown = from + (to - from) * p;
+    total.textContent = money(Math.round(shown / 100000) * 100000);
+    if (p < 1) count = requestAnimationFrame(tick);
+  };
+  count = requestAnimationFrame(tick);
+}
+$$("[data-run]").forEach((b) => b.addEventListener("click", () =>
+  pinned() ? goTo(trace, b.dataset.run === "after" ? 0.8 : 0.35) : setRun(b.dataset.run)));
+if (!still) {
+  setRun("empty");
+  onView(chart, () => { if (!pinned()) setRun("before"); });
+}
+
+/* Một chiếc máy đi qua hệ thống */
+const walk = $(".walk");
+const cards = $$(".card");
+const items = $$(".walk li");
+$$("[data-step]").forEach((b) => b.addEventListener("click", () => {
+  const i = +b.dataset.step;
+  pinned() ? goTo(walk, i / (cards.length - 1)) : cards[i].scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+}));
+
+function deck() {
+  // Mỗi màn hình đứng yên một lúc rồi mới nhường chỗ
+  const raw = progress(walk) * (cards.length - 1);
+  const base = Math.floor(raw), f = clamp((raw - base - 0.3) / 0.4);
+  const pos = base + f * f * (3 - 2 * f);
+  cards.forEach((c, i) => {
+    const d = i - pos;
+    c.style.transform = d < 0
+      ? `translateY(${d * 115}%) rotateX(${d * -28}deg)`
+      : `translate3d(${d * 3.5}%, ${d * -5}%, ${d * -170}px)`;
+    c.style.opacity = d < 0 ? clamp(1 + d * 1.15) : clamp(1.6 - d * 0.5);
+    c.style.visibility = d <= -0.9 ? "hidden" : "";
+    c.style.zIndex = 10 - i;
+    c.inert = Math.abs(d) > 0.5;
+  });
+  items.forEach((li, i) => li.classList.toggle("on", i === Math.round(pos)));
+  walk.style.setProperty("--p", pos / (cards.length - 1));
+}
+
+/* Vẽ theo cuộn trang */
+const hero = $(".hero"), sheets = $(".sheets"), end = $(".end"), drifts = $$("[data-drift]");
+let queued;
+function draw() {
+  queued = false;
+  if (pinned()) {
+    const t = trace.getBoundingClientRect();
+    if (t.top < innerHeight && t.bottom > 0) {
+      const p = progress(trace);
+      setRun(t.top > innerHeight * 0.35 ? "empty" : p < 0.58 ? "before" : "after");
+    }
+    const w = walk.getBoundingClientRect();
+    if (w.top < innerHeight && w.bottom > 0) deck();
+  } else {
+    cards.forEach((c) => { c.removeAttribute("style"); c.inert = false; });
+  }
+  if (still) return;
+  // Đọc hết vị trí rồi mới ghi, và bỏ qua cảnh ngoài màn hình, để trình duyệt chỉ dàn trang một lần
+  const vh = innerHeight, y = scrollY;
+  const seen = (b) => b.top < vh * 1.2 && b.bottom > vh * -0.2;
+  const u = sheets.getBoundingClientRect(), e = end.getBoundingClientRect();
+  const drift = drifts.map((el) => [el, el.getBoundingClientRect()]);
+  if (y < vh * 1.3) hero.style.setProperty("--s", clamp(y / vh));
+  if (seen(u)) sheets.style.setProperty("--open", clamp((vh * 0.95 - u.top) / (vh * 0.75)));
+  if (seen(e)) end.style.setProperty("--wd", Math.round(62 + 63 * clamp((vh - e.top) / Math.min(e.height, vh))));
+  for (const [el, b] of drift) if (seen(b)) el.style.setProperty("--y", clamp((vh - b.top) / (vh + b.height)));
+}
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+addEventListener("resize", draw);
+draw();
+
+onView($(".gt"), () => $(".gt").classList.add("run"));
+
+/* Đường hầm VeilNet: chữ trong đoạn giữa bị mã hóa, ra ngoài thì đọc được */
+const tunnel = $(".tunnel");
+{
+  const text = tunnel.dataset.text, code = "#%&@$§0147ΔΣΞ/\\<>=+*";
+  const pipe = document.createElement("div");
+  pipe.className = "pipe";
+  tunnel.append(pipe);
+  let cells = [], step = 0, timer;
+  const build = () => {
+    const w = parseFloat(getComputedStyle(tunnel).fontSize) * 0.72;
+    const n = Math.ceil(tunnel.clientWidth / w);
+    cells.forEach((c) => c.remove());
+    cells = Array.from({ length: n }, (_, i) => {
+      const c = document.createElement("i");
+      c.style.width = `${w}px`;
+      c.dataset.in = +((i + 0.5) / n > 0.3 && (i + 0.5) / n < 0.7);
+      tunnel.append(c);
+      return c;
+    });
+    type();
+  };
+  const type = () => cells.forEach((c, i) => {
+    const ch = text[(((i - step) % text.length) + text.length) % text.length];
+    c.textContent = ch === " " ? "\u00a0" : c.dataset.in === "1" ? code[(ch.charCodeAt(0) * 7 + i * 3 + step) % code.length] : ch;
+  });
+  build();
+  // Thanh địa chỉ trên điện thoại co giãn cũng gọi resize, chỉ dựng lại khi đổi bề rộng
+  let wide0 = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== wide0) { wide0 = innerWidth; build(); } });
+  if (!still) new IntersectionObserver(([x]) => {
+    clearInterval(timer);
+    if (x.isIntersecting) timer = setInterval(() => { step++; type(); }, 150);
+  }).observe(tunnel);
+}
+
+/* Robot DeskAI, nạp lúc trang rảnh hoặc khi sắp nhìn thấy, chia nhỏ để không khựng khi cuộn */
+const stage = $("[data-robot]");
+const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1000 }) : setTimeout(r, 30)));
+let asked = false;
+const load = () => {
+  if (asked) return;
+  asked = true;
+  const lib = document.createElement("script");
+  lib.src = `${stage.dataset.robot}three.min.js`;
+  lib.onload = () => robot().catch(() => stage.parentElement.remove());
+  lib.onerror = () => stage.parentElement.remove();
+  document.head.append(lib);
+};
+onView(stage, load, "0px 0px 600px 0px");
+addEventListener("load", () => setTimeout(load, 3000));
+
+async function robot() {
+  const T = window.THREE;
+  const buf = await (await fetch(`${stage.dataset.robot}robot.glb`)).arrayBuffer();
+  await idle();
+  const size = new DataView(buf).getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, size)));
+  const bin = 28 + size;
+  const TYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+  const attr = (i) => {
+    const a = gltf.accessors[i], v = gltf.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
+    return new T.BufferAttribute(new TYPE[a.componentType](buf, bin + (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n), n, !!a.normalized);
+  };
+  const lin = (hex) => new T.Color(hex).convertSRGBToLinear();
+  const pbr = (hex, o) => new T.MeshPhysicalMaterial({ color: lin(hex), vertexColors: true, clearcoatRoughness: 0.06, ...o });
+  const mats = {
+    vo: pbr(0xf1f6f9, { roughness: 0.32, clearcoat: 0.55 }), xanh: pbr(0x2f6d8f, { roughness: 0.3, clearcoat: 1 }),
+    cao_su: pbr(0x12293a, { roughness: 0.55 }), kinh: pbr(0x0a1a27, { roughness: 0.09, clearcoat: 1 }),
+    thep: pbr(0xc4d3dc, { roughness: 0.22, metalness: 1 }), sang: new T.MeshBasicMaterial({ color: lin(0x9fdcf2), toneMapped: false }),
+    thau_kinh: new T.MeshBasicMaterial({ color: lin(0xbfe3f0), transparent: true, opacity: 0.2, depthWrite: false }),
+  };
+  const N = {};
+  const make = (i) => {
+    const n = gltf.nodes[i], g = new T.Group();
+    N[n.name] = g;
+    if (n.translation) g.position.fromArray(n.translation);
+    if (n.rotation) g.quaternion.fromArray(n.rotation);
+    if (n.scale) g.scale.fromArray(n.scale);
+    if (n.mesh !== undefined) for (const p of gltf.meshes[n.mesh].primitives) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", attr(p.attributes.POSITION));
+      geo.setAttribute("normal", attr(p.attributes.NORMAL));
+      if (p.attributes.COLOR_0 !== undefined) geo.setAttribute("color", attr(p.attributes.COLOR_0));
+      geo.setIndex(attr(p.indices));
+      g.add(new T.Mesh(geo, mats[gltf.materials[p.material].name]));
+    }
+    for (const c of n.children || []) g.add(make(c));
+    return g;
+  };
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 30);
+  cam.position.z = 11;
+  for (const i of gltf.scenes[gltf.scene || 0].nodes) scene.add(make(i));
+  scene.add(new T.HemisphereLight(0xffffff, 0x7fa9c0, 0.35));
+  for (const [c, p, x, y, z] of [[0xfffaf4, 1.15, 4, 7, 6], [0xa9d3e6, 1, -6, 2, -3]]) {
+    const l = new T.DirectionalLight(c, p);
+    l.position.set(x, y, z);
+    scene.add(l);
+  }
+  await idle();
+  const gl = new T.WebGLRenderer({ canvas: stage, antialias: true, alpha: true });
+  gl.outputEncoding = T.sRGBEncoding;
+  gl.toneMapping = T.LinearToneMapping;
+  gl.toneMappingExposure = 0.75;
+  const room = new T.Scene();
+  const lamp = (c, k, w, h, x, y, z) => {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: lin(c).multiplyScalar(k), side: T.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    room.add(m);
+  };
+  room.add(new T.Mesh(new T.SphereGeometry(20, 24, 16), new T.MeshBasicMaterial({ color: lin(0x72a5c2), side: T.BackSide })));
+  lamp(0xffffff, 3.2, 9, 3.2, 2, 9, 7); lamp(0xd8ecf5, 2.6, 2.4, 9, -11, 1, 4); lamp(0xe9f1f6, 1.1, 14, 14, 0, -12, 0);
+  await idle();
+  const pm = new T.PMREMGenerator(gl);
+  scene.environment = pm.fromScene(room, 0.035).texture;
+
+  N.vuiT.visible = N.vuiP.visible = N.kinhlup.visible = false;
+  let sized = "";
+  const fit = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (sized === `${w}x${h}`) return;
+    sized = `${w}x${h}`;
+    gl.setPixelRatio(Math.min(devicePixelRatio, 2));
+    gl.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  };
+  fit();
+  addEventListener("resize", fit);
+
+  await idle();
+  gl.compile(scene, cam);
+  await idle();
+  const want = { x: 0, y: 0 }, now = { x: 0, y: 0 };
+  addEventListener("pointermove", (e) => {
+    const b = stage.getBoundingClientRect();
+    want.x = clamp((e.clientX - b.left - b.width / 2) / innerWidth * 1.6, -1, 1);
+    want.y = clamp((e.clientY - b.top - b.height / 2) / innerHeight * 1.6, -1, 1);
+  });
+  const pose = (ms) => {
+    const t = ms / 1000, wave = t % 7 < 2.2 ? Math.sin((t % 7) / 2.2 * Math.PI) : 0, blink = t % 4.1 < 0.13 ? 0.1 : 1;
+    now.x += (want.x - now.x) * 0.07;
+    now.y += (want.y - now.y) * 0.07;
+    N.robot.position.y = 0.12 + Math.sin(t * 1.5) * 0.07;
+    N.robot.rotation.y = now.x * 0.25;
+    N.dau.rotation.set(0.03 + now.y * 0.3, now.x * 0.5, 0.05 * Math.sin(t * 1.3));
+    N.matT.scale.y = N.matP.scale.y = blink;
+    N.vaiT.rotation.z = -0.35 + Math.sin(t * 1.5) * 0.05;
+    N.khuyuT.rotation.z = -0.3;
+    N.vaiP.rotation.z = 1.75;
+    N.khuyuP.rotation.z = 1.55 + wave * (0.6 + 0.35 * Math.sin(t * 9));
+    gl.render(scene, cam);
+  };
+  stage.classList.add("ready");
+  if (still) return pose(3000);
+  new IntersectionObserver(([x]) => gl.setAnimationLoop(x.isIntersecting ? pose : null)).observe(stage);
+}
+
+/* Xem ảnh lớn */
+const view = $(".view");
+$$("[data-zoom]").forEach((btn) => btn.addEventListener("click", () => {
+  const src = $("img", btn), big = $("img", view);
+  big.src = src.src;
+  big.alt = src.alt;
+  view.showModal();
+}));
+view.addEventListener("click", (e) => { if (e.target.tagName !== "IMG") view.close(); });

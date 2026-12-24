@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truong Tuan Vinh, System Analyst / Business Analyst</title>
+<meta name="description" content="Portfolio of Truong Tuan Vinh, final-year student at HUTECH, System Analyst / Business Analyst, also working in full-stack development, interface design and testing. IT Helpdesk project with 30 business rules and 454 test cases.">
+<meta property="og:title" content="Truong Tuan Vinh, System Analyst / Business Analyst">
+<meta property="og:description" content="Portfolio of Truong Tuan Vinh, final-year student at HUTECH, System Analyst / Business Analyst, also working in full-stack development, interface design and testing. IT Helpdesk project with 30 business rules and 454 test cases.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vihx.online/en/">
+<meta property="og:image" content="https://vihx.online/assets/chia-se-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://vihx.online/en/">
+<link rel="alternate" hreflang="vi" href="https://vihx.online/">
+<link rel="alternate" hreflang="en" href="https://vihx.online/en/">
+<meta name="theme-color" content="#72a5c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2372a5c2'/%3E%3Cpath d='M7 8h5l4 11 4-11h5l-7 17h-4z' fill='%230d2232'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero" id="top">
+  <div class="shot">
+    <img src="../assets/vinh-nguoc-sang.webp" width="1290" height="2229" alt="Truong Tuan Vinh in a suit, backlit portrait" fetchpriority="high">
+    <h1><span>Truong Tuan Vinh</span></h1>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <ul>
+      <li><a href="#do-an">Project</a></li>
+      <li><a href="#du-an-khac">Other work</a></li>
+      <li><a href="#ve-minh">About</a></li>
+      <li><a href="#lien-he">Contact</a></li>
+    </ul>
+    <a class="lang" href="../index.html" lang="vi" hreflang="vi">Tiếng Việt</a>
+  </nav>
+  <div class="hero-text">
+    <svg class="flow" viewBox="0 0 640 190" aria-hidden="true">
+      <g class="wire"><path pathLength="1" d="M112 60H172"/><path pathLength="1" d="M300 60H360"/><path pathLength="1" d="M488 60H528"/><path pathLength="1" d="M424 88V150H236V88"/></g>
+      <g class="node" style="--i:0"><rect x="1" y="32" width="110" height="56" rx="10"/><text x="56" y="65">Waiting</text></g><g class="node" style="--i:1"><rect x="173" y="32" width="126" height="56" rx="10"/><text x="236" y="65">Checking</text></g><g class="node" style="--i:2"><rect x="361" y="32" width="126" height="56" rx="10"/><text x="424" y="65">Repairing</text></g><g class="node" style="--i:3"><rect x="529" y="32" width="110" height="56" rx="10"/><text x="584" y="65">Done</text></g>
+      <text class="loop" x="330" y="174">Not fixed yet, go again</text>
+      <rect class="ticket" x="-13" y="-8" width="26" height="16" rx="3"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" path="M56 24H424V24V88V150H236V88V24H584"/></rect>
+    </svg>
+    <p class="role">System Analyst / Business Analyst</p>
+    <p class="lead">I write the rules software must follow, then try to break them before users do.</p>
+    <dl class="proof">
+      <div><dt>Full stack</dt><dd><a href="#do-an">ASP.NET Core</a>, <a href="#du-an-khac">Flutter, Go</a></dd></div>
+      <div><dt>Interface design</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a></dd></div>
+      <div><dt>Testing</dt><dd><a href="#kiem-thu">454 cases, 453 pass</a></dd></div>
+    </dl>
+    <p class="who">Final-year student at HUTECH, open to internships and junior roles.</p>
+    <p class="acts"><a class="btn" href="mailto:tuanvinh05062005@gmail.com">Email Vinh</a><a class="btn ghost" href="https://github.com/Vinh-205">View GitHub</a></p>
+  </div>
+</header>
+
+<main id="main">
+<section class="trace" aria-labelledby="h-trace"><div class="pin"><div class="wrap trace-in">
+  <div class="trace-text">
+    <h2 id="h-trace">Six clicks, but the customer pays once</h2>
+    <p>This is one rule from my specialised project: a repair ticket that has been closed cannot be charged again. The test sends six closing requests at the same moment for each of ten tickets, with a labour fee of 100,000 VND each.</p>
+    <div class="switch" role="group" aria-label="Choose a run">
+      <button type="button" data-run="before" aria-pressed="true">First run</button>
+      <button type="button" data-run="after" aria-pressed="false">After the fix</button>
+    </div>
+    <div class="say" aria-live="polite">
+      <p data-say="before">Nine of ten tickets were charged repeatedly. The system read the state first and wrote later, so simultaneous requests all believed the ticket was open.</p>
+      <p data-say="after" hidden>No ticket was charged twice. The ticket is now locked inside the transaction: the first request goes through, the other five are refused.</p>
+    </div>
+  </div>
+  <figure class="chart" data-state="before" >
+    <p class="total"><span class="num" data-total>5.400.000đ</span> <span>labour recorded in VND, should be 1.000.000đ</span></p>
+    <div class="cols" role="img" aria-label="First run: labour lines per ticket were 1, 6, 6, 6, 6, 6, 5, 6, 6, 6. After the fix all ten have exactly 1.">
+      <div class="col"><i class="ok" style="--d:170ms"></i><i class="none" style="--d:136ms"></i><i class="none" style="--d:102ms"></i><i class="none" style="--d:68ms"></i><i class="none" style="--d:34ms"></i><i class="none" style="--d:0ms"></i></div>
+      <div class="col"><i class="ok" style="--d:198ms"></i><i class="dup" style="--d:164ms"></i><i class="dup" style="--d:130ms"></i><i class="dup" style="--d:96ms"></i><i class="dup" style="--d:62ms"></i><i class="dup" style="--d:28ms"></i></div>
+      <div class="col"><i class="ok" style="--d:226ms"></i><i class="dup" style="--d:192ms"></i><i class="dup" style="--d:158ms"></i><i class="dup" style="--d:124ms"></i><i class="dup" style="--d:90ms"></i><i class="dup" style="--d:56ms"></i></div>
+      <div class="col"><i class="ok" style="--d:254ms"></i><i class="dup" style="--d:220ms"></i><i class="dup" style="--d:186ms"></i><i class="dup" style="--d:152ms"></i><i class="dup" style="--d:118ms"></i><i class="dup" style="--d:84ms"></i></div>
+      <div class="col"><i class="ok" style="--d:282ms"></i><i class="dup" style="--d:248ms"></i><i class="dup" style="--d:214ms"></i><i class="dup" style="--d:180ms"></i><i class="dup" style="--d:146ms"></i><i class="dup" style="--d:112ms"></i></div>
+      <div class="col"><i class="ok" style="--d:310ms"></i><i class="dup" style="--d:276ms"></i><i class="dup" style="--d:242ms"></i><i class="dup" style="--d:208ms"></i><i class="dup" style="--d:174ms"></i><i class="dup" style="--d:140ms"></i></div>
+      <div class="col"><i class="ok" style="--d:338ms"></i><i class="dup" style="--d:304ms"></i><i class="dup" style="--d:270ms"></i><i class="dup" style="--d:236ms"></i><i class="dup" style="--d:202ms"></i><i class="none" style="--d:168ms"></i></div>
+      <div class="col"><i class="ok" style="--d:366ms"></i><i class="dup" style="--d:332ms"></i><i class="dup" style="--d:298ms"></i><i class="dup" style="--d:264ms"></i><i class="dup" style="--d:230ms"></i><i class="dup" style="--d:196ms"></i></div>
+      <div class="col"><i class="ok" style="--d:394ms"></i><i class="dup" style="--d:360ms"></i><i class="dup" style="--d:326ms"></i><i class="dup" style="--d:292ms"></i><i class="dup" style="--d:258ms"></i><i class="dup" style="--d:224ms"></i></div>
+      <div class="col"><i class="ok" style="--d:422ms"></i><i class="dup" style="--d:388ms"></i><i class="dup" style="--d:354ms"></i><i class="dup" style="--d:320ms"></i><i class="dup" style="--d:286ms"></i><i class="dup" style="--d:252ms"></i></div>
+    </div>
+    <figcaption>Each column is a ticket, each block one labour charge. Rule R29, test case CP-16, 22 December 2026.</figcaption>
+  </figure>
+</div></div></section>
+
+<section class="rules wrap" aria-labelledby="h-rules">
+  <h2 id="h-rules">Three more rules that broke</h2>
+  <table class="rt">
+    <thead><tr><th scope="col">Rule</th><th scope="col">How it was tested</th><th scope="col">First run</th><th scope="col">After the fix</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">A root cause can only be verified with evidence<small>R27, XM-12</small></th><td data-l="How">Verify it, then return the very part used as evidence</td><td class="bad" data-l="First run">Ticket still says “Verified”</td><td class="good" data-l="After">Reverts to “Not verified”</td></tr>
+    <tr><th scope="row">Customers rate from 1 to 5 stars<small>R3, DG-06</small></th><td data-l="How">Send 0 stars directly, bypassing the page</td><td class="bad" data-l="First run">Saved as 5 stars</td><td class="good" data-l="After">Rejected, nothing saved</td></tr>
+    <tr><th scope="row">A ticket has only four states<small>R2, TN-22</small></th><td data-l="How">Send a made-up state</td><td class="bad" data-l="First run">Accepted</td><td class="good" data-l="After">Rejected, stays “Waiting”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="case" id="do-an" aria-labelledby="h-case">
+  <div class="wrap">
+    <div class="case-head"><div class="case-text">
+      <h2 id="h-case">IT Helpdesk: diagnosing and resolving computer faults</h2>
+      <div>
+        <p>Specialised project, built individually since August 2026. The website lets a computer repair shop follow a machine from intake to handover.</p>
+        <p>I analysed the process, drew the UML, designed a 20-table database with 30 integrity rules, then built it with ASP.NET Core 8 MVC, SQL Server, ONNX Runtime and ML.NET.</p>
+        <p><a href="https://github.com/Vinh-205/Specialized-Project-DACN">Source code on GitHub</a></p>
+      </div></div>
+      <div class="robot"><canvas data-robot="../assets/" role="img" aria-label="DeskAI, the IT Helpdesk assistant robot, looking at your cursor"></canvas></div>
+    </div>
+
+  </div>
+  <div class="walk"><div class="pin"><div class="wrap walk-in">
+    <div class="walk-side">
+      <h3>One machine through the system</h3>
+      <ol>
+        <li class="on"><button type="button" data-step="0">Take the machine in</button><p>The technician records the customer, device and problem. The system suggests a category and priority; the person still decides.</p></li>
+        <li><button type="button" data-step="1">Pick the symptoms</button><p>A description in Vietnamese or English filters the symptoms, then narrows 48 fault codes down to the few that matter.</p></li>
+        <li><button type="button" data-step="2">Compare suggestions</button><p>Every suggestion shows its reasons: matching symptoms, similarity and confidence. The technician confirms the fault, never the AI.</p></li>
+        <li><button type="button" data-step="3">Close and hand over</button><p>The total is read back before confirming. Once closed, the ticket locks and its costs cannot change.</p></li>
+      </ol>
+    </div>
+    <div class="deck">
+      <button type="button" class="card zoom" data-zoom data-t="Take the machine in" style="--k:0"><img src="../assets/buoc-1-lap-phieu.webp" width="1400" height="1530" alt="Intake form with customer, device and problem description" loading="lazy"></button>
+      <button type="button" class="card zoom" data-zoom data-t="Pick the symptoms" style="--k:1"><img src="../assets/buoc-2-trieu-chung.webp" width="1600" height="1041" alt="Symptom picker with 3 related fault codes left" loading="lazy"></button>
+      <button type="button" class="card zoom" data-zoom data-t="Compare suggestions" style="--k:2"><img src="../assets/buoc-3-goi-y.webp" width="1600" height="1536" alt="Suggested fault codes with the reasons behind each one" loading="lazy"></button>
+      <button type="button" class="card zoom" data-zoom data-t="Close and hand over" style="--k:3"><img src="../assets/buoc-4-chot-phi.webp" width="1600" height="1000" alt="Confirmation dialog for a total of 850,000 VND" loading="lazy"></button>
+    </div>
+  </div></div></div>
+
+  <div class="sheets" aria-labelledby="h-uml">
+    <div class="wrap">
+      <h3 id="h-uml">Drawings before code</h3>
+      <ul>
+        <li><button type="button" class="zoom" data-zoom><img src="../assets/uml-use-case.webp" width="1800" height="1798" alt="Use cases: three actors and what each may do" loading="lazy"></button><span>Use cases: three actors and what each may do</span></li>
+        <li><button type="button" class="zoom" data-zoom><img src="../assets/uml-hoat-dong.webp" width="1800" height="1992" alt="Activity: the path of one repair ticket" loading="lazy"></button><span>Activity: the path of one repair ticket</span></li>
+        <li><button type="button" class="zoom" data-zoom><img src="../assets/uml-tuan-tu.webp" width="1800" height="1720" alt="Sequence: from symptoms to a confirmed fault" loading="lazy"></button><span>Sequence: from symptoms to a confirmed fault</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="tests" id="kiem-thu">
+      <div>
+        <h3>Test, fix, run again</h3>
+        <p>The same 303 cases: 262 passed at first, 302 after fixes. The suite has since grown to 454 cases, with 453 passing.</p>
+      </div>
+      <div>
+        <table class="gt">
+          <thead><tr><th scope="col">Group</th><th scope="col">First</th><th scope="col">Fixed</th><th scope="col">Total</th></tr></thead>
+          <tbody><tr><th scope="row">Blocked when signed out<span class="bar" style="--a:0.68;--b:1"></span></th><td>17</td><td>25</td><td>25</td></tr><tr><th scope="row">Permissions<span class="bar" style="--a:0.7777777777777778;--b:1"></span></th><td>21</td><td>27</td><td>27</td></tr><tr><th scope="row">Ticket intake<span class="bar" style="--a:0.7407407407407407;--b:1"></span></th><td>20</td><td>27</td><td>27</td></tr><tr><th scope="row">Customer reviews<span class="bar" style="--a:0.6666666666666666;--b:1"></span></th><td>8</td><td>12</td><td>12</td></tr><tr><th scope="row">Sign-in<span class="bar" style="--a:0.8;--b:1"></span></th><td>12</td><td>15</td><td>15</td></tr><tr><th scope="row">11 other groups<span class="bar" style="--a:0.934010152284264;--b:0.9949238578680203"></span></th><td>184</td><td>196</td><td>197</td></tr></tbody>
+          <tfoot><tr><th scope="row">All</th><td>262</td><td>302</td><td>303</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="limits">
+      <h3>What is not done yet</h3>
+      <ul>
+        <li>One case still fails because an ML.NET model file is missing. The system falls back to rules and the ONNX model, and leaves the ML.NET prediction empty.</li>
+        <li>AI-assisted priority suggestions were right for 30 of 40 descriptions, against 17 with rules alone. That set was also used during development, so it is not an independent evaluation.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="others wrap" id="du-an-khac" aria-labelledby="h-others">
+  <h2 id="h-others">Other projects</h2>
+
+  <div class="tunnel" aria-hidden="true" data-text="messages cross the VeilNet tunnel and are only readable outside "></div>
+  <article class="veil">
+    <div>
+      <h3>VeilNet VPN</h3>
+      <p>A five-person networking project: a VPN written in Go with an encrypted tunnel over UDP. I own the client for Linux and Windows and the admin web app.</p>
+      <p><a href="https://github.com/MinhVu309/veilnet-vpn">Team repository</a></p>
+    </div>
+    <div>
+      <p>Ten pull requests for my tasks have been merged by the team. Four worth opening:</p>
+      <ul class="prs">
+        <li><a href="https://github.com/MinhVu309/veilnet-vpn/pull/58">Admin web app: sign-in, users, devices, sessions</a></li>
+        <li><a href="https://github.com/MinhVu309/veilnet-vpn/pull/39">Client integration with the encrypted tunnel</a></li>
+        <li><a href="https://github.com/MinhVu309/veilnet-vpn/pull/57">Client renews its session key every 120 seconds</a></li>
+        <li><a href="https://github.com/MinhVu309/veilnet-vpn/pull/83">Windows client and x64 packaging</a></li>
+      </ul>
+    </div>
+  </article>
+
+  <div class="phones">
+    <article>
+      <div class="ph" data-drift><img src="../assets/roll-call.webp" width="720" height="1600" alt="Roll-Call home screen" loading="lazy"></div>
+      <h3>Roll-Call</h3>
+      <p>Student attendance app, built on my own. The QR code lives for 90 seconds and must match the GPS position, so a forwarded screenshot does not count. Three roles: admin, lecturer, student.</p>
+      <p class="tech">Flutter, REST API</p>
+      <p><a href="https://github.com/Vinh-205/Roll-Call">Roll-Call on GitHub</a></p>
+    </article>
+    <article>
+      <div class="ph" data-drift><img src="../assets/motion.webp" width="720" height="1600" alt="Motion sign-in screen" loading="lazy"></div>
+      <h3>Motion</h3>
+      <p>Android app that watches for signs of a fall, built on my own. It asks the wearer first, and only sends an SOS through the SIM when nobody answers.</p>
+      <p class="tech">Flutter, Node.js, PostgreSQL</p>
+      <p><a href="https://github.com/Vinh-205/Motion">Motion on GitHub</a></p>
+    </article>
+  </div>
+</section>
+
+<section class="about wrap" id="ve-minh" aria-labelledby="h-about">
+  <h2 id="h-about">About me</h2>
+  <div class="about-text">
+    <p>I like to listen and ask until things are clear before I draw anything. I first met testing while helping a more experienced colleague test a system, and have looked at software from the user's side ever since.</p>
+    <p>Outside class I make illustrated, narrated history videos: the 938 battle of Bach Dang, the Trung Sisters, Joan of Arc.</p>
+  </div>
+  <dl>
+    <div><dt>Education</dt><dd>HUTECH University, 2023 to 2027 (expected). Information Technology, majoring in Information Systems. GPA 3.0/4.0.</dd></div>
+    <div><dt>Analysis and design</dt><dd>Use cases, activity and sequence diagrams, ERD, business rules. StarUML, PowerDesigner.</dd></div>
+    <div><dt>Technical</dt><dd>C# and ASP.NET Core, SQL, Flutter, Go, TypeScript. Reading and reviewing code to understand its logic.</dd></div>
+    <div><dt>Working with AI</dt><dd>I use AI assistants in every part of the work, from analysis to code to testing, and decide myself what goes into the product.</dd></div>
+    <div><dt>English</dt><dd>B1</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="end" id="lien-he">
+  <div class="wrap">
+    <h2>Have a process that needs untangling?</h2>
+    <p>Write to me at <a href="mailto:tuanvinh05062005@gmail.com">tuanvinh05062005@gmail.com</a> or see more at <a href="https://github.com/Vinh-205">github.com/Vinh-205</a>.</p>
+    <p>Phone <a href="tel:+84979190927">0979 190 927</a>, <a href="https://zalo.me/0979190927">Zalo</a>, <a href="https://wa.me/84979190927">WhatsApp</a></p>
+  </div>
+</footer>
+
+<dialog class="view" aria-label="Full image"><button type="button" data-close>Close</button><div><img alt=""></div></dialog>
+<script src="../main.js"></script>
+</body>
+</html>
