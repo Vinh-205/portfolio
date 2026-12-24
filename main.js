@@ -25,6 +25,152 @@ root.classList.toggle("pinned", pinned());
 wide.addEventListener("change", () => { root.classList.toggle("pinned", pinned()); draw(); });
 if (still) $$("svg").forEach((s) => s.pauseAnimations());
 
+/* Nguồn sáng ở phần mở đầu nhích theo chuột */
+if (!still && matchMedia("(hover: hover)").matches) {
+  const stage0 = $(".hero"), at0 = { x: 0, y: 0 }, to = { x: 0, y: 0 };
+  let id = 0;
+  const glide = () => {
+    at0.x += (to.x - at0.x) * 0.07;
+    at0.y += (to.y - at0.y) * 0.07;
+    stage0.style.setProperty("--mx", at0.x.toFixed(4));
+    stage0.style.setProperty("--my", at0.y.toFixed(4));
+    id = Math.abs(to.x - at0.x) + Math.abs(to.y - at0.y) > 0.002 ? requestAnimationFrame(glide) : 0;
+  };
+  stage0.addEventListener("pointermove", (e) => {
+    to.x = e.clientX / innerWidth * 2 - 1;
+    to.y = e.clientY / innerHeight * 2 - 1;
+    if (!id) id = requestAnimationFrame(glide);
+  });
+}
+
+/* Thẻ nhân viên: dây là chuỗi điểm Verlet, thẻ là đoạn cứng nối vào cuối dây */
+{
+  const box = $("[data-badge]"), tag = $(".tag", box), spin = $(".spin", box);
+  const front = $(".s-front", box), back = $(".s-back", box), line = $("#day", box);
+  const N = 9, DT = 1 / 120;
+  let ax, len, high, wide1, pts, grab = null, flip = 0, turn = 0, spinV = 0, raf = 0, last = 0, rest = 0, seen = true;
+
+  const measure = () => {
+    const cs = getComputedStyle(tag), m = new DOMMatrix(tag.dataset.home || (tag.dataset.home = cs.transform));
+    ax = m.e; len = m.f; high = tag.offsetHeight; wide1 = tag.offsetWidth;
+  };
+  // Điểm 0 cố định trên mép trang, điểm N-1 là móc, điểm N là đáy thẻ. w là nghịch đảo khối lượng
+  const place = (dropped) => {
+    pts = Array.from({ length: N + 1 }, (_, i) => {
+      const k = Math.min(i, N - 1) / (N - 1);
+      const x = ax + (dropped ? k * wide1 * 0.3 : 0);
+      const y = dropped ? -high - 60 + (i === N ? high : k * 20) : i === N ? len + high : -20 + k * (len + 20);
+      return { x, y, px: x, py: y, w: i === 0 ? 0 : i < N - 1 ? 1 : i === N - 1 ? 0.3 : 0.14 };
+    });
+    if (dropped) { pts[0].x = pts[0].px = ax; pts[0].y = pts[0].py = -20; }
+  };
+  const hold = (a, b, d, slack) => {
+    const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy) || 0.001;
+    if (slack && r < d) return;
+    const k = (r - d) / r / (a.w + b.w);
+    a.x += dx * k * a.w; a.y += dy * k * a.w;
+    b.x -= dx * k * b.w; b.y -= dy * k * b.w;
+  };
+  const step = () => {
+    for (const p of pts) {
+      if (!p.w) continue;
+      const vx = clamp(p.x - p.px, -22, 22) * 0.993, vy = clamp(p.y - p.py, -9, 11) * 0.993; // chặn tốc độ để thẻ không bị hất lộn ngược
+      p.px = p.x; p.py = p.y;
+      p.x += vx; p.y += vy + 2900 * DT * DT;
+    }
+    const seg = (len + 20) / (N - 1), top = pts[N - 1], end = pts[N];
+    for (let n = 0; n < 14; n++) {
+      if (grab) {
+        const ux = (end.x - top.x) / high, uy = (end.y - top.y) / high;
+        const ex = grab.x - (top.x + ux * grab.s - uy * grab.d), ey = grab.y - (top.y + uy * grab.s + ux * grab.d);
+        const f = clamp(grab.s / high);
+        top.x += ex * 0.3 * (1.2 - f); top.y += ey * 0.3 * (1.2 - f);
+        end.x += ex * 0.3 * (0.2 + f); end.y += ey * 0.3 * (0.2 + f);
+      }
+      for (let i = 0; i < N - 1; i++) hold(pts[i], pts[i + 1], seg, true);
+      hold(top, end, high);
+    }
+    // Lật và xoay nhẹ theo đà ngang
+    const aim = flip * 180 + clamp((end.x - end.px) * 9, -38, 38);
+    spinV += ((aim - turn) * 70 - spinV * 9) * DT;
+    turn += spinV * DT;
+  };
+  const path = (off) => {
+    const q = pts.slice(0, N).map((p, i) => [p.x + off * (1 - i / (N - 1)), p.y]);
+    q[N - 1][1] -= wide1 * 0.05;
+    let d = `M${q[0].map((n) => n.toFixed(1))}`;
+    for (let i = 1; i < N - 1; i++) d += `Q${q[i].map((n) => n.toFixed(1))} ${((q[i][0] + q[i + 1][0]) / 2).toFixed(1)},${((q[i][1] + q[i + 1][1]) / 2).toFixed(1)}`;
+    return `${d}L${q[N - 1].map((n) => n.toFixed(1))}`;
+  };
+  const paint = () => {
+    const a = pts[N - 1], b = pts[N];
+    tag.style.transform = `translate(${a.x.toFixed(2)}px, ${a.y.toFixed(2)}px) rotate(${(Math.atan2(a.x - b.x, b.y - a.y)).toFixed(4)}rad)`;
+    spin.style.transform = `rotateY(${turn.toFixed(2)}deg)`;
+    const f = path(wide1 * -0.16);
+    front.setAttribute("d", f); line.setAttribute("d", f); back.setAttribute("d", path(wide1 * 0.16));
+  };
+  const frame = (now) => {
+    let t = Math.min((now - last) / 1000, 0.05) + (frame.left || 0);
+    last = now;
+    for (; t >= DT; t -= DT) step();
+    frame.left = t;
+    paint();
+    const e = pts[N], still0 = Math.hypot(e.x - e.px, e.y - e.py) < 0.012 && Math.abs(spinV) < 0.4 && Math.abs(turn - flip * 180) < 0.4;
+    rest = still0 && !grab ? rest + 1 : 0;
+    raf = rest < 40 && seen ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { rest = 0; if (!raf && !still && seen) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const toggle = () => {
+    flip = 1 - flip;
+    box.classList.add("tried");
+    if (still) { turn = flip * 180; paint(); } else wake();
+  };
+
+  const at = (e) => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  let moved = 0, sx = 0, sy = 0, dragged = false;
+  tag.addEventListener("pointerdown", (e) => {
+    if (e.button || !raf && still) return;
+    const [x, y] = at(e), a = pts[N - 1], b = pts[N], ux = (b.x - a.x) / high, uy = (b.y - a.y) / high;
+    grab = { x, y, s: (x - a.x) * ux + (y - a.y) * uy, d: (y - a.y) * ux - (x - a.x) * uy };
+    moved = 0; sx = e.clientX; sy = e.clientY; dragged = false;
+    tag.setPointerCapture(e.pointerId);
+    tag.classList.add("held");
+    wake();
+  });
+  tag.addEventListener("pointermove", (e) => {
+    if (!grab) { // Lướt ngang qua thì thẻ bị đẩy nhẹ
+      if (e.pointerType === "mouse" && !still) { pts[N].px -= clamp(e.movementX, -14, 14) * 0.035; wake(); }
+      return;
+    }
+    [grab.x, grab.y] = at(e);
+    moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy));
+    if (moved > 6) { dragged = true; box.classList.add("tried"); }
+  });
+  const drop = () => { grab = null; tag.classList.remove("held"); wake(); };
+  tag.addEventListener("pointerup", drop);
+  tag.addEventListener("pointercancel", drop);
+  tag.addEventListener("click", () => { if (dragged) { dragged = false; return; } toggle(); });
+  tag.addEventListener("dragstart", (e) => e.preventDefault());
+
+  const start = () => {
+    measure();
+    place(!still);
+    paint();
+    box.classList.add("ready");
+    wake();
+  };
+  tag.style.visibility = still ? "" : "hidden";
+  setTimeout(() => { tag.style.visibility = ""; start(); }, still ? 0 : 900);
+  let w0 = innerWidth;
+  addEventListener("resize", () => {
+    if (!pts || innerWidth === w0 && innerWidth < 821) return;
+    w0 = innerWidth;
+    tag.style.transform = ""; tag.dataset.home = ""; grab = null;
+    measure(); place(false); paint(); wake();
+  });
+  new IntersectionObserver(([x]) => { seen = x.isIntersecting; if (pts) wake(); }).observe($(".hero"));
+}
+
 /* Quy tắc R29 */
 const trace = $(".trace");
 const chart = $(".chart");

@@ -32,46 +32,71 @@ button { font: inherit; color: inherit; }
 
 /* Mở đầu: nền trắng của ảnh hòa vào nền xanh (multiply), tên tự đảo màu khi chạy qua áo vest (difference) */
 .hero { --cat: 57vw; --co: 9vw; --s: 0; position: relative; height: 100svh; min-height: 660px; max-height: 1150px; background: var(--phong); overflow: hidden; }
+/* Nguồn sáng sau lưng, khớp với ảnh chụp ngược sáng; nhích theo chuột */
+.light { position: absolute; left: 74vw; top: 42%; width: 104vw; height: 104vw; margin: -52vw 0 0 -52vw; background: radial-gradient(closest-side, #e4f0f6 0, #d3e5ee 16%, #b9d5e3 34%, #9dc3d7 54%, #83b1ca 76%, rgb(114 165 194 / 0) 100%); transform: translate(calc(var(--mx, 0) * 5vw), calc(var(--my, 0) * 4vw)); }
 .shot { position: absolute; inset: 0; overflow: hidden; background: #fff; mix-blend-mode: multiply; }
-.shot img { position: absolute; right: 0; top: 0; width: 50vw; height: 112%; object-fit: cover; object-position: 50% 82%; transform: translateY(calc(var(--s) * -10%)); }
+.shot img { position: absolute; right: 0; top: 0; width: 50vw; height: 112%; object-fit: cover; object-position: 50% 82%; transform: translate(calc(var(--mx, 0) * -.7vw), calc(var(--s) * -10%)); }
 .nav { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 3vw; }
 .nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.7rem; }
 .nav a { text-decoration: none; font-weight: 550; }
 .nav a:hover { text-decoration: underline; }
 .lang { white-space: nowrap; }
-.hero-text { position: absolute; left: 3vw; top: 5.6rem; bottom: calc(var(--co) * 1.45 + 1.5rem); width: calc(var(--cat) - 7vw); max-width: 860px; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
-.role { font-size: clamp(1.6rem, 2.75vw, 2.7rem); line-height: 1.15; font-weight: 750; font-stretch: 112%; letter-spacing: -.02em; margin-top: clamp(.6rem, 3vh, 2rem); }
-.lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.45; max-width: 30em; margin-top: .7rem; }
-.proof { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin-top: clamp(1rem, 2.6vh, 1.8rem); }
-.proof div { padding: .1rem 1.5rem; border-left: 2px solid var(--muc); }
-.proof div:first-child { padding-left: 0; border: 0; }
+.hero-text { position: absolute; left: 3vw; top: 5.6rem; bottom: calc(var(--co) * 1.45 + 1.5rem); width: 47vw; max-width: 860px; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
+.role { font-size: clamp(2.3rem, 4.5vw, 5.4rem); line-height: 1.04; font-weight: 780; font-stretch: 116%; letter-spacing: -.035em; }
+.role span { display: block; white-space: nowrap; }
+.lead { font-size: clamp(1.15rem, 1.5vw, 1.5rem); line-height: 1.45; max-width: 27em; margin-top: clamp(1rem, 2.6vh, 1.6rem); }
+.who { margin-top: .5rem; }
+.acts { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: clamp(1.1rem, 3vh, 1.9rem); }
+.proof { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(1.6rem, 3vw, 3.4rem); margin-top: clamp(1.4rem, 4.6vh, 3rem); }
 .proof dt { font-weight: 700; }
-.who { margin-top: clamp(.8rem, 2vh, 1.4rem); }
-.acts { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
-.btn { background: var(--muc); color: #fff; border: 2px solid var(--muc); padding: .75rem 1.3rem; font-weight: 600; text-decoration: none; transition: background .2s; }
+.proof a { text-decoration-color: rgb(13 34 50 / .45); }
+.btn { background: var(--muc); color: #fff; border: 2px solid var(--muc); border-radius: .7rem; padding: .75rem 1.4rem; font-weight: 600; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #1c3b52; }
 .btn.ghost { background: transparent; color: var(--muc); }
 .btn.ghost:hover { background: var(--giay); }
 h1 { position: absolute; bottom: min(2.6vh, 30px); left: 3vw; font-size: var(--co); line-height: 1.3; font-weight: 800; font-stretch: 125%; letter-spacing: -.04em; white-space: nowrap; color: #ebe1dc; mix-blend-mode: difference; }
 h1 span { display: inline-block; transform: translateY(calc(var(--s) * 40%)); }
 
-.flow { width: min(100%, 600px, 56vh); overflow: visible; }
-.wire path { fill: none; stroke: var(--muc); stroke-width: 2; stroke-dasharray: 1; }
-.node rect { fill: var(--phong); stroke: var(--muc); stroke-width: 2; }
-.node text { font-size: 15px; font-weight: 600; text-anchor: middle; fill: var(--muc); }
-.loop { font-size: 14px; text-anchor: middle; fill: var(--muc); }
-.ticket { fill: #fff; stroke: var(--muc); stroke-width: 2; }
+/* Thẻ nhân viên treo, vị trí do main.js tính mỗi khung hình */
+.badge { --tw: clamp(120px, 13vw, 250px); --x: 58.5vw; --day: 16vh; position: absolute; inset: 0; z-index: 2; pointer-events: none; font-size: calc(var(--tw) / 16); }
+.strap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.strap path { fill: none; stroke-width: 1.5em; stroke-linejoin: round; }
+.s-back { stroke: #b9cedb; }
+.s-front { stroke: #f3f8fb; }
+.strap text { font-size: .86em; font-weight: 700; letter-spacing: .02em; fill: var(--muc); }
+.tag { position: absolute; left: calc(var(--tw) / -2); top: 0; width: var(--tw); height: calc(var(--tw) * 1.5); padding: 0; border: 0; background: none; font-size: inherit; text-align: left; line-height: 1.15; perspective: 60em; transform-origin: 50% 0; transform: translate(var(--x), var(--day)); pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tag.held { cursor: grabbing; }
+.tag span { display: block; }
+.tag:focus-visible { outline: none; }
+.tag:focus-visible .face { outline: 3px solid var(--muc); outline-offset: 4px; }
+.tag .clip { position: absolute; z-index: 1; left: 50%; top: -1.5em; width: 1.5em; height: 2.5em; margin-left: -.75em; border: .3em solid #8fa3b0; border-radius: .5em .5em .8em .8em; background: linear-gradient(90deg, #dfe8ee, #fff 45%, #a9bac5); }
+.spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 1.1em; background: #fff; color: var(--muc); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1.6em 2.6em -1.3em rgb(6 20 32 / .55); }
+.back { transform: rotateY(180deg); display: grid !important; align-content: center; justify-items: center; gap: 1em; text-align: center; padding: 2em 1.4em 1.2em; }
+.slot { position: absolute; z-index: 1; left: 50%; top: .55em; width: 3em; height: .75em; margin-left: -1.5em; border-radius: 1em; background: var(--phong); box-shadow: inset 0 .12em .2em rgb(6 20 32 / .45); }
+.tag-top { display: flex !important; align-items: center; justify-content: space-between; height: 3.7em; padding: 1em 1em 0; background: var(--muc); color: #fff; }
+.tag-top span { font-size: .92em; font-weight: 600; }
+.mark { width: 1.9em; height: 1.7em; }
+.tag img { width: 100%; height: 12.1em; object-fit: cover; object-position: 50% 20%; -webkit-user-drag: none; }
+.tag-name { padding: .55em .62em 0; font-size: 1.62em; line-height: 1.12; font-weight: 800; font-stretch: 112%; letter-spacing: -.03em; }
+.front .tag-role { padding: .45em 1.1em 0; font-size: .92em; }
+.qr { width: 9.6em; height: 9.6em; }
+.tag-scan { font-weight: 650; }
+.back .tag-role { font-size: .86em; }
+.hint { position: absolute; left: -2em; right: -2em; top: calc(100% + .9em); text-align: center; font-size: max(.95em, 13px); color: var(--muc); transition: opacity .5s; }
+.tried .hint, .js .badge:not(.ready) .hint { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .shot img { animation: mo-anh 1.3s var(--em) both, lui-anh 2.2s var(--em) both; transform-origin: 70% 100%; }
   h1 span { animation: gian-chu 1.6s .25s var(--em) both; }
-  .wire path { animation: ve 1s .9s ease-out both; }
-  .node { animation: hien .5s calc(.6s + var(--i) * .18s) both; }
+  .light { animation: hien 2.4s .2s ease-out both; }
+  .role span { animation: mo-chu 1s calc(.35s + var(--i, 0) * .12s) var(--em) both; }
+  .role span + span { --i: 1; }
 }
 @keyframes mo-anh { from { clip-path: inset(0 0 0 45%); } to { clip-path: inset(0); } }
 @keyframes lui-anh { from { scale: 1.25; } to { scale: 1; } }
 @keyframes gian-chu { from { font-stretch: 62%; } to { font-stretch: 125%; } }
-@keyframes ve { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mo-chu { from { clip-path: inset(0 100% -20% 0); } to { clip-path: inset(0 -5% -20% 0); } }
 @keyframes hien { from { opacity: 0; } to { opacity: 1; } }
 
 /* Quy tắc R29 */
@@ -216,12 +241,12 @@ thead th { font-weight: 500; color: var(--muc-nhat); padding-block: .5rem; borde
   .nav { font-size: .9rem; }
   .nav ul { gap: .3rem .8rem; }
   .proof { grid-template-columns: 1fr; gap: .7rem; }
-  .proof div:nth-child(n) { padding: 0 0 0 .9rem; border-left: 2px solid var(--muc); }
-  .who { margin-top: 1.4rem; }
+  .light { left: 66vw; top: 62vw; width: 190vw; height: 190vw; margin: -95vw 0 0 -95vw; }
   h1 { left: 1.25rem; bottom: .3rem; white-space: normal; line-height: 1.16; }
+  .badge { --tw: min(32vw, 190px); --x: 23vw; --day: min(25vw, 140px); }
+  .strap text { display: none; }
   h1 span { transform: none; display: block; width: min-content; min-width: 5.9em; }
-  .hero-text { position: static; order: 2; width: auto; padding: 0 1.25rem 3rem; }
-  .flow { order: 4; margin-top: 2.4rem; width: 100%; }
+  .hero-text { position: static; order: 2; width: auto; padding: 1.8rem 1.25rem 3rem; }
   .say { min-height: 0; }
   .end h2 { min-height: 3.24em; }
   .robot { height: 380px; }
