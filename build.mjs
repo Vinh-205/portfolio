@@ -2,6 +2,7 @@
 // Sửa nội dung ngay trong tệp này rồi chạy: node build.mjs
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import ICONS from "./icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,6 +18,7 @@ const ver = (f) => createHash("sha1").update(readFileSync(new URL(f, import.meta
 // Chỉ ghi ngôn ngữ và công nghệ có trong repo của Vĩnh hoặc do Vĩnh xác nhận
 const LANGS = "C#, Java, JavaScript, TypeScript, Python, Dart, Go, Kotlin, SQL, HTML, CSS";
 const TOOLS = "ASP.NET Core, Flutter, React, Node.js, Three.js, SQL Server, PostgreSQL";
+const techs = `${LANGS}, ${TOOLS}`.split(", ").map((n, k) => `<li style="--n:${k}"><svg viewBox="-37 -38 74 76" aria-hidden="true">${ICONS[n]}</svg>${n}</li>`).join("");
 const SITE = "https://vihx.online/";
 const GPA = "3.0/4.0";
 const ROLE = "System Analyst / Business Analyst";
@@ -125,8 +127,13 @@ function page(lang) {
   r.classList.add("js");
   // Màn hình tải: bỏ qua khi máy yêu cầu giảm chuyển động hoặc khi đổi ngôn ngữ trong trang
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (n && n.type === "back_forward") return;
   if (n && n.type !== "reload" && document.referrer.indexOf(location.origin + "/") === 0) return;
   r.classList.add("loading");
+  // Có màn hình tải thì luôn bắt đầu từ đầu trang, không nhảy về chỗ đang xem dở hay mục trong link
+  history.scrollRestoration = "manual";
+  addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   setTimeout(function () { r.classList.remove("loading"); }, 7000);
 })(document.documentElement, performance.getEntriesByType("navigation")[0]);
 </script>
@@ -165,7 +172,7 @@ function page(lang) {
     <p class="who">${t("Sinh viên năm 4 HUTECH, đang tìm thực tập hoặc việc làm.", "Final-year student at HUTECH, open to internships and junior roles.")}</p>
     <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a><a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
     <dl class="proof">
-      <div class="stack"><dt>Full stack</dt><dd>${LANGS}</dd><dd>${TOOLS}</dd></div>
+      <div class="stack"><dt>Full stack</dt><dd><ul class="techs">${techs}</ul></dd></div>
       <div><dt>${t("Thiết kế giao diện", "Interface design")}</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a></dd></div>
       <div><dt>${t("Kiểm thử", "Testing")}</dt><dd><a href="#kiem-thu">${t("454 ca, đạt 453", "454 cases, 453 pass")}</a></dd></div>
     </dl>

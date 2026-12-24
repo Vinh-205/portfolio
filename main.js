@@ -34,6 +34,7 @@ const opened = !root.classList.contains("loading") ? Promise.resolve() : (async 
   await wait(620); box.classList.add("l2");
   await Promise.all([ready, wait(430)]); box.classList.add("l3");
   await wait(780);
+  scrollTo({ top: 0, behavior: "instant" });
   root.classList.add("opening");
   await wait(520); // cửa sổ chữ V vừa mở rộng thì phần mở đầu mới bắt đầu chuyển động
   root.classList.remove("loading");
@@ -51,6 +52,25 @@ if (!still && matchMedia("(hover: hover)").matches) {
     stage0.style.setProperty("--my", at0.y.toFixed(4));
     id = Math.abs(to.x - at0.x) + Math.abs(to.y - at0.y) > 0.002 ? requestAnimationFrame(glide) : 0;
   };
+  // Đọc vị trí một lần khi chuột vào vùng chữ, mỗi khung hình chỉ ghi biến
+  const text = $(".hero-text"), words = $$(".techs li");
+  let spots, frame = 0, mx = 0, my = 0;
+  const measure = () => {
+    const b = text.getBoundingClientRect();
+    spots = { x: b.left, y: b.top, list: words.map((w) => { const r = w.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }) };
+  };
+  text.addEventListener("pointerenter", () => { measure(); text.classList.add("near"); });
+  text.addEventListener("pointerleave", () => { text.classList.remove("near"); words.forEach((w) => w.style.removeProperty("--l")); });
+  text.addEventListener("pointermove", (e) => {
+    mx = e.clientX; my = e.clientY;
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!text.classList.contains("near")) return;
+      text.style.setProperty("--lx", `${mx - spots.x}px`);
+      text.style.setProperty("--ly", `${my - spots.y}px`);
+      words.forEach((w, k) => w.style.setProperty("--l", clamp(1 - Math.hypot(mx - spots.list[k][0], (my - spots.list[k][1]) * 1.6) / 130).toFixed(2)));
+    });
+  });
   stage0.addEventListener("pointermove", (e) => {
     to.x = e.clientX / innerWidth * 2 - 1;
     to.y = e.clientY / innerHeight * 2 - 1;
@@ -185,6 +205,15 @@ if (!still && matchMedia("(hover: hover)").matches) {
   });
   new IntersectionObserver(([x]) => { seen = x.isIntersecting; if (pts) wake(); }).observe($(".hero"));
 }
+
+/* Tiêu đề sáng dần khi cuộn tới; xong thì trả về chữ thường */
+if (!still) $$("h2").forEach((h) => {
+  h.classList.add("lamp");
+  onView(h, () => {
+    h.classList.add("on");
+    setTimeout(() => h.classList.remove("lamp", "on"), 1700);
+  }, "0px 0px -12% 0px");
+});
 
 /* Phần cuối trang: chữ V vẽ lại khi nhìn thấy, nút sao chép email */
 if (!still) {
