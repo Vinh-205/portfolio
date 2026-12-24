@@ -315,16 +315,16 @@ function page(lang) {
     <article>
       <div class="ph" data-drift>${img("roll-call", 720, 1600, t("Màn hình chính ứng dụng Roll-Call", "Roll-Call home screen"))}</div>
       <h3>Roll-Call</h3>
-      <p>${t("App điểm danh sinh viên, mình tự xây dựng. Mã QR chỉ sống 90 giây và phải khớp vị trí GPS, để không ai điểm danh hộ qua ảnh chụp màn hình. Ba vai trò: quản trị, giảng viên, sinh viên.",
-        "Student attendance app, built on my own. The QR code lives for 90 seconds and must match the GPS position, so a forwarded screenshot does not count. Three roles: admin, lecturer, student.")}</p>
+      <p>${t("App điểm danh sinh viên, mình xây dựng. Mã QR chỉ sống 90 giây và phải khớp vị trí GPS, để không ai điểm danh hộ qua ảnh chụp màn hình. Ba vai trò: quản trị, giảng viên, sinh viên.",
+        "Student attendance app, built by me. The QR code lives for 90 seconds and must match the GPS position, so a forwarded screenshot does not count. Three roles: admin, lecturer, student.")}</p>
       <p class="tech">Flutter, REST API</p>
       <p><a href="${GH}/Roll-Call">${t("Xem Roll-Call trên GitHub", "Roll-Call on GitHub")}</a></p>
     </article>
     <article>
       <div class="ph" data-drift>${img("motion", 720, 1600, t("Màn hình đăng nhập ứng dụng Motion", "Motion sign-in screen"))}</div>
       <h3>Motion</h3>
-      <p>${t("App Android theo dõi dấu hiệu té ngã, mình tự xây dựng. Khi nghi có té, app hỏi lại trước, không thấy trả lời mới gửi SOS cho người thân qua SIM.",
-        "Android app that watches for signs of a fall, built on my own. It asks the wearer first, and only sends an SOS through the SIM when nobody answers.")}</p>
+      <p>${t("App Android theo dõi dấu hiệu té ngã, mình xây dựng. Khi nghi có té, app hỏi lại trước, không thấy trả lời mới gửi SOS cho người thân qua SIM.",
+        "Android app that watches for signs of a fall, built by me. It asks the wearer first, and only sends an SOS through the SIM when nobody answers.")}</p>
       <p class="tech">Flutter, Node.js, PostgreSQL</p>
       <p><a href="${GH}/Motion">${t("Xem Motion trên GitHub", "Motion on GitHub")}</a></p>
     </article>
