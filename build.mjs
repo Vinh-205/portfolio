@@ -368,8 +368,8 @@ function page(lang) {
   <div class="about-text">
     <p>${t("Mình luôn làm rõ yêu cầu trước khi thiết kế. Trải nghiệm Software Testing đầu tiên là hỗ trợ một người anh đi trước kiểm thử hệ thống, từ đó mình đánh giá phần mềm theo góc nhìn của người dùng.",
       "I clarify requirements before designing. My first software testing experience was helping a more experienced colleague test a system, and I have assessed software from the user's perspective ever since.")}</p>
-    <p>${t("Ngoài giờ học, mình sản xuất video lịch sử bằng tranh minh họa và giọng dẫn: trận Bạch Đằng năm 938, Hai Bà Trưng, Joan of Arc.",
-      "Outside class I produce illustrated, narrated history videos: the 938 battle of Bach Dang, the Trung Sisters, Joan of Arc.")}</p>
+    <p>${t("Ngoài giờ học, mình sản xuất video lịch sử bằng tranh minh họa và giọng dẫn: trận Bạch Đằng năm 938, Hai Bà Trưng, Joan of Arc. Xem tại kênh YouTube <a href=\"https://www.youtube.com/@History_hst\">History - Lịch sử</a>.",
+      "Outside class I produce illustrated, narrated history videos: the 938 battle of Bach Dang, the Trung Sisters, Joan of Arc. Watch them (in Vietnamese) on my YouTube channel, <a href=\"https://www.youtube.com/@History_hst\">History - Lịch sử</a>.")}</p>
   </div>
   <dl>
     <div><dt>${t("Học vấn", "Education")}</dt><dd>${t(`Đại học Công nghệ TP.HCM (HUTECH), 2023 đến 2027 (dự kiến). Công nghệ thông tin, chuyên ngành Hệ thống thông tin. GPA ${GPA}.`, `HUTECH University, 2023 to 2027 (expected). Information Technology, majoring in Information Systems. GPA ${GPA}.`)}</dd></div>
