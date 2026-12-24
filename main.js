@@ -619,6 +619,42 @@ const deskAI = (() => {
   look(false);
 }
 
+/* Xem trước CV: chạm vào trang để phóng to hoặc thu nhỏ, không có JS thì nút mở thẳng file PDF */
+{
+  const box = $("dialog.cv"), page = $(".cv-page", box), sheet = $(".cv-sheet", page), img = $("img", page), ink = $(".cv-ink", page);
+  let ready;
+  const load = () => ready ||= (() => {
+    const mask = new Image();
+    img.src = img.dataset.src;
+    mask.src = ink.dataset.mask;
+    ink.style.maskImage = `url("${mask.src}")`;
+    return Promise.race([Promise.all([img.decode(), mask.decode()]).then(() => true, () => false), new Promise((r) => setTimeout(r, 4000, false))]);
+  })();
+  $$("[data-cv]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    page.classList.remove("big");
+    sheet.classList.remove("lit");
+    sheet.classList.toggle("dark", !still);
+    box.showModal();
+    page.scrollTo(0, 0);
+    // Ánh sáng quét từ trên xuống, chữ sáng lên theo; không tải được mặt nạ thì hiện CV bình thường
+    load().then((ok) => {
+      sheet.classList.remove("dark");
+      if (ok && !still) sheet.classList.add("lit");
+    });
+  }));
+  $$("[data-cv]").forEach((a) => a.addEventListener("pointerenter", load, { once: true }));
+  $(".cv-beam", page).addEventListener("animationend", () => sheet.classList.remove("lit"));
+  img.addEventListener("click", (e) => {
+    const r = img.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height;
+    page.classList.toggle("big");
+    page.scrollTo(x * img.offsetWidth - page.clientWidth / 2, y * img.offsetHeight - page.clientHeight / 2);
+  });
+  page.addEventListener("click", (e) => { if (e.target === page) box.close(); });
+  $("button", box).addEventListener("click", () => box.close());
+}
+
 /* Xem ảnh lớn */
 const view = $(".view");
 $$("[data-zoom]").forEach((btn) => btn.addEventListener("click", () => {

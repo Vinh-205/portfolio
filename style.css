@@ -443,3 +443,31 @@ a.ph, .ph-in { display: block; }
 .dev img { transition: filter .3s; }
 @media (hover: hover) { a.ph:hover .dev img { filter: brightness(1.06); } }
 @media (prefers-reduced-motion: reduce) { .pick[open] { animation: none; } }
+
+/* Xem trước CV */
+dialog.cv { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--muc); color: var(--muc); }
+dialog.cv[open] { display: flex; flex-direction: column; animation: pick .28s var(--em); }
+dialog.cv::backdrop { background: none; }
+.cv-bar { display: flex; align-items: center; gap: .6rem; padding: .7rem clamp(1rem, 3vw, 2rem); background: #fff; }
+.cv-bar strong { margin-right: auto; font-size: 1.1rem; }
+.cv-bar .btn { padding: .5rem 1.1rem; font-family: inherit; font-size: 1rem; line-height: inherit; white-space: nowrap; cursor: pointer; }
+.cv-page { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(.6rem, 2.4vw, 1.8rem); }
+.cv-sheet { position: relative; width: min(100%, 880px); margin: 0 auto; overflow: hidden; background: #f7efe8; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .6); }
+.cv-sheet img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.cv-page.big .cv-sheet { width: max(1400px, 100%); }
+.cv-page.big img { cursor: zoom-out; }
+/* Ánh sáng quét chữ: .cv-ink chỉ hiện trên phần chữ nhờ mặt nạ, .cv-beam là vệt sáng trên mặt giấy, hai lớp chạy cùng nhịp */
+.cv-ink, .cv-beam { position: absolute; left: 0; width: 100%; pointer-events: none; visibility: hidden; }
+.cv-ink { inset: 0; overflow: hidden; mask-size: 100% 100%; }
+.cv-ink b { position: absolute; left: 0; top: 0; width: 100%; height: 230%; transform: translateY(-56.522%);
+  background: linear-gradient(transparent 43.478%, rgb(23 105 156 / .9) 48%, #2f9fdc 52%, #7fd0fb 55%, rgb(247 239 232 / .86) 56.522%); }
+.cv-beam { top: 0; height: 30%; transform: translateY(-100%); background: linear-gradient(#fff, #e9f5fc 45%, #b5dff6 96%, #fff 97%); mix-blend-mode: multiply; }
+.cv-line { height: 30%; mix-blend-mode: normal; background: linear-gradient(transparent 92%, rgb(255 255 255 / .95) 97%, transparent); }
+.cv-sheet.dark img { opacity: 0; }
+.cv-sheet.lit > i { visibility: visible; }
+.cv-sheet.lit .cv-ink b { animation: cv-ink 3.2s cubic-bezier(.4, .15, .5, .95) both; }
+.cv-sheet.lit .cv-beam { animation: cv-beam 3.2s cubic-bezier(.4, .15, .5, .95) both; }
+@keyframes cv-ink { to { transform: none; } }
+@keyframes cv-beam { to { transform: translateY(333.333%); } }
+@media (max-width: 480px) { .cv-bar strong { font-size: .95rem; line-height: 1.2; } .cv-bar .btn { padding: .5rem .8rem; font-size: .92rem; } .cv-page.big .cv-sheet { width: 900px; } }
+@media (prefers-reduced-motion: reduce) { dialog.cv[open] { animation: none; } }

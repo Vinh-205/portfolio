@@ -38,7 +38,8 @@ function page(lang) {
     `<img src="${base}assets/${name}.webp" width="${w}" height="${h}" alt="${alt}" ${extra}>`;
 
   // Giữ nguyên tên hai tệp này khi cập nhật CV, vì GitHub cũng dẫn link tới
-  const cv = `<a class="btn ghost" href="${base}cv/Truong-Tuan-Vinh-CV${t("", "-EN")}.pdf" download>${t("Tải CV", "Download CV")}</a>`;
+  const CV = `${base}cv/Truong-Tuan-Vinh-CV${t("", "-EN")}`;
+  const cv = `<a class="btn ghost" href="${CV}.pdf" data-cv>${t("Xem CV", "View CV")}</a>`;
 
   const steps = [
     ["buoc-1-lap-phieu", 1400, 1530,
@@ -411,6 +412,10 @@ function page(lang) {
 </footer>
 
 <dialog class="view" aria-label="${t("Xem ảnh lớn", "Full image")}"><button type="button" data-close>${t("Đóng", "Close")}</button><div><img alt=""></div></dialog>
+<dialog class="cv" aria-labelledby="h-cv">
+  <div class="cv-bar"><strong id="h-cv">${t("CV Trương Tuấn Vĩnh", "Truong Tuan Vinh")}</strong><a class="btn" href="${CV}.pdf" download>${t("Tải PDF", "Download PDF")}</a><button class="btn ghost" type="button">${t("Đóng", "Close")}</button></div>
+  <div class="cv-page"><div class="cv-sheet"><img data-src="${CV}.webp?v=${ver(`cv/Truong-Tuan-Vinh-CV${t("", "-EN")}.webp`)}" width="1600" height="2263" alt="${t("Nội dung CV của Trương Tuấn Vĩnh, có thể tải bản PDF ở nút phía trên", "CV of Truong Tuan Vinh, also available as a PDF from the button above")}"><i class="cv-ink" data-mask="${base}cv/chu${t("", "-en")}.webp?v=${ver(`cv/chu${t("", "-en")}.webp`)}"><b></b></i><i class="cv-beam"></i><i class="cv-beam cv-line"></i></div></div>
+</dialog>
 <dialog class="pick" aria-labelledby="h-pick">
   <strong id="h-pick"></strong>
   <p></p>
