@@ -33,6 +33,7 @@ const BEFORE = [1, 6, 6, 6, 6, 6, 5, 6, 6, 6];
 function page(lang) {
   const t = (vi, en) => (lang === "vi" ? vi : en);
   const base = lang === "vi" ? "" : "../";
+  const SUBJECT = encodeURIComponent(t("Liên hệ từ vihx.online", "Hello from vihx.online"));
   const img = (name, w, h, alt, extra = 'loading="lazy"') =>
     `<img src="${base}assets/${name}.webp" width="${w}" height="${h}" alt="${alt}" ${extra}>`;
 
@@ -187,10 +188,10 @@ function page(lang) {
     <p class="role"><span>System Analyst /</span> <span>Business Analyst</span></p>
     <p class="lead">${SKILLS.split(", ").map((s, k, a) => `<span>${s}${k < a.length - 1 ? " ·" : ""}</span>`).join(" ")}</p>
     <p class="who">${t("Sinh viên năm 4 Hệ thống thông tin, HUTECH. Ứng tuyển Intern&nbsp;/&nbsp;Fresher.", "Final-year Information Systems student at HUTECH. Open to Intern&nbsp;/&nbsp;Fresher roles.")}</p>
-    <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a>${cv}<a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
+    <p class="acts"><a class="btn" href="mailto:${EMAIL}" data-pick="mail">${t("Gửi email cho Vĩnh", "Email Vinh")}</a>${cv}<a class="btn ghost" href="${GH}">${t("Xem GitHub", "View GitHub")}</a></p>
     <dl class="proof">
       <div class="stack"><dt>Full-stack</dt><dd><ul class="techs">${techs}</ul></dd></div>
-      <div><dt>UI/UX Design</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#du-an-khac">Roll-Call</a>, <a href="#du-an-khac">Motion</a></dd></div>
+      <div><dt>UI/UX Design</dt><dd><a href="#do-an">IT Helpdesk</a>, <a href="#roll-call">Roll-Call</a>, <a href="#motion">Motion</a></dd></div>
       <div><dt>Software Testing</dt><dd><a href="#kiem-thu">${t("454 test case, 453 pass", "454 test cases, 453 pass")}</a></dd></div>
     </dl>
   </div>
@@ -343,21 +344,21 @@ function page(lang) {
   </article>
 
   <div class="phones">
-    <article>
-      <div class="ph" data-drift><div class="ph-in"><span class="dev sau">${img("roll-call-toi", 720, 1600, t("Màn hình chính Roll-Call, giao diện tối", "Roll-Call home screen, dark theme"))}</span><span class="dev">${img("roll-call", 720, 1600, t("Màn hình chính ứng dụng Roll-Call", "Roll-Call home screen"))}</span></div></div>
+    <article id="roll-call">
+      <a class="ph" data-drift href="${GH}/Roll-Call" aria-label="${t("Mở Roll-Call trên GitHub", "Open Roll-Call on GitHub")}"><span class="ph-in"><span class="dev sau">${img("roll-call-toi", 720, 1600, t("Màn hình chính Roll-Call, giao diện tối", "Roll-Call home screen, dark theme"))}</span><span class="dev">${img("roll-call", 720, 1600, t("Màn hình chính ứng dụng Roll-Call", "Roll-Call home screen"))}</span></span></a>
       <h3>Roll-Call</h3>
       <p>${t("App điểm danh sinh viên, mình xây dựng. QR Code có hiệu lực 90 giây, kết hợp xác thực vị trí GPS để hạn chế điểm danh hộ. Ba vai trò: quản trị, giảng viên, sinh viên.",
         "Student attendance app, built by me. QR codes expire after 90 seconds and are checked against GPS location to limit proxy attendance. Three roles: admin, lecturer, student.")}</p>
       <p class="tech">Flutter, REST API</p>
-      <p><a href="${GH}/Roll-Call">${t("Xem Roll-Call trên GitHub", "Roll-Call on GitHub")}</a></p>
+      <p class="go"><a href="${GH}/Roll-Call">${t("Xem Roll-Call trên GitHub", "Roll-Call on GitHub")}</a><a href="${GH}/Roll-Call/releases">${t("Tải bản Android", "Get the Android build")}</a></p>
     </article>
-    <article>
-      <div class="ph" data-drift><div class="ph-in"><span class="dev">${img("motion", 720, 1600, t("Màn hình đăng nhập ứng dụng Motion", "Motion sign-in screen"))}</span></div></div>
+    <article id="motion">
+      <a class="ph" data-drift href="${GH}/Motion" aria-label="${t("Mở Motion trên GitHub", "Open Motion on GitHub")}"><span class="ph-in"><span class="dev">${img("motion", 720, 1600, t("Màn hình đăng nhập ứng dụng Motion", "Motion sign-in screen"))}</span></span></a>
       <h3>Motion</h3>
       <p>${t("App Android phát hiện dấu hiệu té ngã, mình xây dựng. App yêu cầu người dùng xác nhận trước; nếu không có phản hồi, app gửi SOS cho người thân qua SIM.",
         "Android app that detects signs of a fall, built by me. It asks the user to confirm first and sends an SOS to relatives via SIM if there is no response.")}</p>
       <p class="tech">Flutter, Node.js, PostgreSQL</p>
-      <p><a href="${GH}/Motion">${t("Xem Motion trên GitHub", "Motion on GitHub")}</a></p>
+      <p class="go"><a href="${GH}/Motion">${t("Xem Motion trên GitHub", "Motion on GitHub")}</a><a href="${GH}/Motion/releases">${t("Tải bản Android", "Get the Android build")}</a></p>
     </article>
   </div>
 </section>
@@ -387,13 +388,13 @@ function page(lang) {
         <h2>${t("Mình đang tìm vị trí System Analyst hoặc Business Analyst", "I am looking for a System Analyst or Business Analyst role")}</h2>
         <p class="end-lead">${t("Sẵn sàng cho vị trí Intern&nbsp;/&nbsp;Fresher. Nếu phù hợp, vui lòng gửi JD qua email.",
           "Open to Intern&nbsp;/&nbsp;Fresher roles. If this looks like a fit, please email me the job description.")}</p>
-        <p class="acts"><a class="btn" href="mailto:${EMAIL}">${t("Gửi email cho Vĩnh", "Email Vinh")}</a> ${cv} <button class="btn ghost" type="button" data-copy="${EMAIL}" data-done="${t("Đã sao chép", "Copied")}" hidden><span aria-live="polite">${t("Sao chép email", "Copy email")}</span></button></p>
+        <p class="acts"><a class="btn" href="mailto:${EMAIL}" data-pick="mail">${t("Gửi email cho Vĩnh", "Email Vinh")}</a> ${cv} <button class="btn ghost" type="button" data-copy="${EMAIL}" data-done="${t("Đã sao chép", "Copied")}" hidden><span aria-live="polite">${t("Sao chép email", "Copy email")}</span></button></p>
       </div>
       <svg class="end-v" viewBox="4 10 57 50" aria-hidden="true"><path class="ev-a" d="M7 24H21L31 47L27.500 57H21Z"/><path class="ev-b" d="M21 57H34L58 13H44.500Z"/><path class="ev-line" pathLength="1" d="M21 57L7 24H21L28.910 42.190L44.500 13H58L34 57Z"/></svg>
     </div>
     <dl class="end-ways">
-      <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
-      <div><dt>${t("Điện thoại", "Phone")}</dt><dd><a href="tel:+84979190927">0979 190 927</a></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:${EMAIL}" data-pick="mail">${EMAIL}</a></dd></div>
+      <div><dt>${t("Điện thoại", "Phone")}</dt><dd><a href="tel:+84979190927" data-pick="tel">0979 190 927</a></dd></div>
       <div><dt>${t("Nhắn tin", "Message")}</dt><dd><a href="https://zalo.me/0979190927">Zalo</a>, <a href="https://wa.me/84979190927">WhatsApp</a></dd></div>
       <div><dt>GitHub</dt><dd><a href="${GH}">github.com/Vinh-205</a></dd></div>
     </dl>
@@ -410,6 +411,23 @@ function page(lang) {
 </footer>
 
 <dialog class="view" aria-label="${t("Xem ảnh lớn", "Full image")}"><button type="button" data-close>${t("Đóng", "Close")}</button><div><img alt=""></div></dialog>
+<dialog class="pick" aria-labelledby="h-pick">
+  <strong id="h-pick"></strong>
+  <p></p>
+  <ul data-for="mail" data-title="${t("Gửi email cho Vĩnh", "Email Vinh")}" data-value="${EMAIL}">
+    <li><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${EMAIL}&amp;su=${SUBJECT}">Gmail</a></li>
+    <li><a href="https://outlook.office.com/mail/deeplink/compose?to=${EMAIL}&amp;subject=${SUBJECT}">Outlook</a></li>
+    <li><a href="mailto:${EMAIL}?subject=${SUBJECT}">${t("Ứng dụng email trên máy", "Email app on this device")}</a></li>
+    <li><button type="button" data-done="${t("Đã sao chép", "Copied")}">${t("Sao chép địa chỉ", "Copy address")}</button></li>
+  </ul>
+  <ul data-for="tel" data-title="${t("Liên hệ qua điện thoại", "Call or message")}" data-value="0979 190 927">
+    <li><a href="https://zalo.me/0979190927">Zalo</a></li>
+    <li><a href="https://wa.me/84979190927">WhatsApp</a></li>
+    <li><a href="tel:+84979190927">${t("Gọi bằng ứng dụng trên máy", "Call with an app on this device")}</a></li>
+    <li><button type="button" data-done="${t("Đã sao chép", "Copied")}">${t("Sao chép số", "Copy number")}</button></li>
+  </ul>
+  <button type="button" class="pick-x">${t("Đóng", "Close")}</button>
+</dialog>
 <script src="${base}main.js?v=${ver("main.js")}"></script>
 </body>
 </html>
@@ -417,6 +435,8 @@ function page(lang) {
 }
 
 mkdirSync(join(root, "en"), { recursive: true });
-writeFileSync(join(root, "index.html"), page("vi"));
-writeFileSync(join(root, "en", "index.html"), page("en"));
+// Trang ngoài mở ở tab mới để người xem không rời portfolio
+const newTab = (html) => html.replace(/<a (?=[^>]*href="https:)/g, '<a target="_blank" rel="noopener" ');
+writeFileSync(join(root, "index.html"), newTab(page("vi")));
+writeFileSync(join(root, "en", "index.html"), newTab(page("en")));
 console.log("Đã dựng index.html và en/index.html");

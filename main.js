@@ -365,6 +365,31 @@ const tunnel = $(".tunnel");
   }).observe(tunnel);
 }
 
+/* Nút email và số điện thoại: máy tính hiện bảng chọn, điện thoại mở thẳng ứng dụng */
+{
+  const pick = $(".pick"), name = $("strong", pick), value = $("p", pick);
+  const touch = matchMedia("(hover: none) and (pointer: coarse)");
+  $$("[data-pick]").forEach((a) => a.addEventListener("click", (e) => {
+    if (touch.matches) return;
+    e.preventDefault();
+    $$("ul", pick).forEach((u) => {
+      u.hidden = u.dataset.for !== a.dataset.pick;
+      if (!u.hidden) { name.textContent = u.dataset.title; value.textContent = u.dataset.value; }
+    });
+    pick.showModal();
+  }));
+  $$("li button", pick).forEach((b) => {
+    const first = b.textContent;
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(value.textContent); b.textContent = b.dataset.done; } catch { getSelection().selectAllChildren(value); }
+      setTimeout(() => { b.textContent = first; }, 1800);
+    });
+  });
+  $$("a", pick).forEach((a) => a.addEventListener("click", () => pick.close()));
+  $(".pick-x", pick).addEventListener("click", () => pick.close());
+  pick.addEventListener("click", (e) => { if (e.target === pick) pick.close(); });
+}
+
 /* Robot DeskAI vẽ từng điểm ảnh trên lưới 88 x 96, không dùng thư viện */
 const deskAI = (() => {
   const W = 88, H = 96;
